@@ -2,6 +2,268 @@
 openapi: 3.1.0
 info:
   title: book
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /auth/register:
+    post:
+      summary: Self-register with email and password; rejects empty fields (400) and
+        already-used email (409). Stores password bcrypt-h
+      description: Self-register with email and password; rejects empty fields (400)
+        and already-used email (409). Stores password bcrypt-hashed.
+      operationId: post_auth_register
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ email, password }'
+      responses:
+        '200':
+          description: 201 { id, email } | 400 required fields | 409 email already
+            in use
+  /auth/sign-in:
+    post:
+      summary: Sign in with email and password; returns an opaque session token in
+        the body. Failures use a generic message that does n
+      description: Sign in with email and password; returns an opaque session token
+        in the body. Failures use a generic message that does not reveal whether the
+        email exists.
+      operationId: post_auth_sign_in
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ email, password }'
+      responses:
+        '200':
+          description: 200 { token, expiresAt } | 401 invalid credentials
+  /auth/sign-out:
+    post:
+      summary: End the current session by revoking its token server-side.
+      description: End the current session by revoking its token server-side.
+      operationId: post_auth_sign_out
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: empty body
+      responses:
+        '200':
+          description: 204 No Content
+      security:
+      - bearerAuth: []
+  /books/:id:
+    patch:
+      summary: Toggle a book the user owns between read and not-read.
+      description: Toggle a book the user owns between read and not-read.
+      operationId: patch_books_id
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ isRead }'
+      responses:
+        '200':
+          description: 200 { id, isRead } | 404 not found
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a book the user owns from its shelf.
+      description: Delete a book the user owns from its shelf.
+      operationId: delete_books_id
+      parameters: []
+      responses:
+        '200':
+          description: 204 No Content | 404 not found
+      security:
+      - bearerAuth: []
+  /shelves:
+    get:
+      summary: List the signed-in user's own shelves for the personal library view.
+      description: List the signed-in user's own shelves for the personal library
+        view.
+      operationId: get_shelves
+      parameters: []
+      responses:
+        '200':
+          description: 200 [ { id, name, createdAt } ]
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a shelf with a name of 1-100 characters, unique for this user.
+      description: Create a shelf with a name of 1-100 characters, unique for this
+        user.
+      operationId: post_shelves
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name }'
+      responses:
+        '200':
+          description: 201 { id, name } | 400 name required/too long | 409 name taken
+      security:
+      - bearerAuth: []
+  /shelves/:id:
+    patch:
+      summary: Rename a shelf the user owns under the same length and uniqueness rules.
+      description: Rename a shelf the user owns under the same length and uniqueness
+        rules.
+      operationId: patch_shelves_id
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name }'
+      responses:
+        '200':
+          description: 200 { id, name } | 400 name required/too long | 409 name taken
+            | 404 not found
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a shelf the user owns and all books on it.
+      description: Delete a shelf the user owns and all books on it.
+      operationId: delete_shelves_id
+      parameters: []
+      responses:
+        '200':
+          description: 204 No Content | 404 not found
+      security:
+      - bearerAuth: []
+  /shelves/:id/books:
+    get:
+      summary: List a shelf's books newest-first with title, author and read status;
+        empty list when none.
+      description: List a shelf's books newest-first with title, author and read status;
+        empty list when none.
+      operationId: get_shelves_id_books
+      parameters: []
+      responses:
+        '200':
+          description: 200 [ { id, title, author, isRead, createdAt } ] | 404 not
+            found
+      security:
+      - bearerAuth: []
+    post:
+      summary: Add a book with required title and author; starts not-read. Blocked
+        when the shelf is full.
+      description: Add a book with required title and author; starts not-read. Blocked
+        when the shelf is full.
+      operationId: post_shelves_id_books
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ title, author }'
+      responses:
+        '200':
+          description: 201 { id, title, author, isRead } | 400 title/author required
+            | 409 shelf is full | 404 not found
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    users:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        password_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - password_hash
+      - created_at
+    sessions:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - token
+      - expires_at
+      - created_at
+    shelves:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - name
+      - created_at
+    books:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        shelf_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - shelf_id
+      - title
+      - author
+      - is_read
+      - created_at
