@@ -118,3 +118,23 @@ describe("AuthService.signIn", () => {
     );
   });
 });
+
+describe("AuthService.signOut", () => {
+  let service: AuthService;
+
+  beforeEach(() => {
+    service = new AuthService(new SessionsRepository());
+  });
+
+  it("ac006 revokes the session so its token can no longer be used", async () => {
+    const pw = randomUUID();
+    await service.register({ email: "nina@example.com", password: pw });
+    const { sessionToken } = await service.signIn({ email: "nina@example.com", password: pw });
+
+    await service.signOut(sessionToken);
+
+    const database = await db();
+    const [row] = await database.select().from(sessions).where(eq(sessions.token, sessionToken));
+    expect(row).toBeUndefined();
+  });
+});

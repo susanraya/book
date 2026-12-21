@@ -1,8 +1,20 @@
+import type { ReactElement } from "react";
 import { NavLink, Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import SignIn from "@/screens/SignIn";
 import Library from "@/screens/Library";
 import ShelfDetail from "@/screens/ShelfDetail";
+import { getSessionToken } from "@/lib/api";
+
+// Screens behind sign-in require a session token. With none -- because the user
+// signed out, or their session expired from inactivity -- the visitor is treated
+// as signed out and sent to the sign-in page instead of seeing library content.
+function RequireSession({ children }: { children: ReactElement }) {
+  if (!getSessionToken()) {
+    return <Navigate to="/sign-in" replace />;
+  }
+  return children;
+}
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -48,7 +60,13 @@ export default function App() {
   return (
     <Routes>
       <Route path="/sign-in" element={<SignIn />} />
-      <Route element={<Shell />}>
+      <Route
+        element={
+          <RequireSession>
+            <Shell />
+          </RequireSession>
+        }
+      >
         <Route path="/library" element={<Library />} />
         <Route path="/shelf-detail" element={<ShelfDetail />} />
       </Route>

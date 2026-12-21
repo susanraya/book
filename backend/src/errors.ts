@@ -35,3 +35,9 @@ export const AUTH_SIGN_IN_FAILED = {
   code: "SIGN_IN_FAILED",
   message: "The email or password you entered is incorrect.",
 };
+
+export const AUTH_SESSION_INVALID = {
+  status: 401,
+  code: "SESSION_INVALID",
+  message: "Your session has ended or expired. Please sign in again.",
+};

@@ -108,6 +108,36 @@
           "Auth"
         ]
       }
+    },
+    "/auth/sign-out": {
+      "post": {
+        "operationId": "post_auth_sign_out",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "The session was ended."
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "End the current session by revoking its token server-side.",
+        "tags": [
+          "Auth"
+        ]
+      }
     }
   },
   "info": {

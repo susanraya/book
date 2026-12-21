@@ -13,17 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** End the current session by revoking its token server-side. */
-  @ApiOperation({
-    operationId: "post_auth_sign_out",
-    summary: "End the current session by revoking its token server-side.",
-  })
-  @HttpCode(204)
-  @Post("/auth/sign-out")
-  postAuthSignOut(): Record<string, string> {
-    return notImplemented("POST /auth/sign-out");
-  }
-
   /** List the signed-in user's own shelves for the personal library view. */
   @ApiOperation({
     operationId: "get_shelves",

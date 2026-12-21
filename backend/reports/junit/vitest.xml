@@ -1,41 +1,67 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="19" failures="3" errors="0" time="33.326">
-    <testsuite name="tests/database.test.ts" timestamp="2026-12-21T09:23:10.624Z" hostname="90274fc9acac" tests="3" failures="0" errors="0" skipped="0" time="0.00281575">
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.000997334">
+<testsuites name="vitest tests" tests="31" failures="6" errors="0" time="26.452">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-21T09:39:42.158Z" hostname="8cae83611ea8" tests="3" failures="0" errors="0" skipped="0" time="0.002850041">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.001040416">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.000547916">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.00056775">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000385625">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/health.test.ts" timestamp="2026-12-21T09:23:10.628Z" hostname="90274fc9acac" tests="1" failures="0" errors="0" skipped="0" time="0.175664667">
-        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.017694917">
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000445541">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-21T09:23:10.629Z" hostname="90274fc9acac" tests="8" failures="0" errors="0" skipped="0" time="8.816894463">
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac001 creates an account with the email as its unique login identifier and a hashed password" time="8.373876295">
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-21T09:39:42.162Z" hostname="8cae83611ea8" tests="1" failures="0" errors="0" skipped="0" time="0.161991375">
+        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.012224791">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-21T09:39:42.163Z" hostname="8cae83611ea8" tests="9" failures="0" errors="0" skipped="0" time="3.970120877">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac001 creates an account with the email as its unique login identifier and a hashed password" time="3.252948877">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac002 rejects an email that is already registered and creates no duplicate account" time="0.054301667">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac002 rejects an email that is already registered and creates no duplicate account" time="0.071058875">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the email is missing" time="0.001998583">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the email is missing" time="0.002596917">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the password is missing" time="0.00156975">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the password is missing" time="0.004318458">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac004 signs in with correct email and password and issues a usable session token" time="0.109420417">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac004 signs in with correct email and password and issues a usable session token" time="0.169485584">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects a wrong password with a generic message" time="0.120165875">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects a wrong password with a generic message" time="0.152430875">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects an email with no account with the same generic message as a wrong password" time="0.145883334">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects an email with no account with the same generic message as a wrong password" time="0.152954791">
         </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects sign-in when a field is missing" time="0.00439375">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signIn &gt; ac005 rejects sign-in when a field is missing" time="0.00282625">
+        </testcase>
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.signOut &gt; ac006 revokes the session so its token can no longer be used" time="0.157184792">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us001-register.test.ts" timestamp="2026-12-21T09:23:10.632Z" hostname="90274fc9acac" tests="4" failures="1" errors="0" skipped="0" time="3.177074335">
-        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-007 successful self-registration then sign-in" time="2.816587793">
+    <testsuite name="tests/unit/session.guard.test.ts" timestamp="2026-12-21T09:39:42.166Z" hostname="8cae83611ea8" tests="5" failures="0" errors="0" skipped="0" time="0.005047458">
+        <testcase classname="tests/unit/session.guard.test.ts" name="SessionGuard &gt; ac007 lets a request marked @Public() through with no token" time="0.001299125">
+        </testcase>
+        <testcase classname="tests/unit/session.guard.test.ts" name="SessionGuard &gt; ac007 rejects a protected request with no Authorization header" time="0.000777">
+        </testcase>
+        <testcase classname="tests/unit/session.guard.test.ts" name="SessionGuard &gt; ac007 rejects a token that was revoked (signed out)" time="0.000809958">
+        </testcase>
+        <testcase classname="tests/unit/session.guard.test.ts" name="SessionGuard &gt; ac007 accepts a valid token and attaches the session to the request" time="0.000612375">
+        </testcase>
+        <testcase classname="tests/unit/session.guard.test.ts" name="SessionGuard &gt; ac008 rejects a token whose session is past its inactivity expiry" time="0.00025075">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/sessions.repository.test.ts" timestamp="2026-12-21T09:39:42.169Z" hostname="8cae83611ea8" tests="3" failures="0" errors="0" skipped="0" time="1.714034834">
+        <testcase classname="tests/unit/sessions.repository.test.ts" name="SessionsRepository &gt; ac006 revoke deletes the session so its token is no longer valid" time="1.703394668">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/sessions.repository.test.ts" name="SessionsRepository &gt; ac008 validate rejects a token whose session has passed its configured inactivity expiry" time="0.005572958">
+        </testcase>
+        <testcase classname="tests/unit/sessions.repository.test.ts" name="SessionsRepository &gt; ac008 validate accepts a token still within its inactivity expiry and extends it" time="0.003560208">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us001-register.test.ts" timestamp="2026-12-21T09:39:42.171Z" hostname="8cae83611ea8" tests="4" failures="1" errors="0" skipped="0" time="1.708641084">
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-007 successful self-registration then sign-in" time="1.493726751">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
@@ -45,15 +71,15 @@ AssertionError: expected { Object (sessionToken) } to have property &quot;token&
  ❯ tests/integration/us001-register.test.ts:34:33
             </failure>
         </testcase>
-        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-009 registering with an already-used email is rejected" time="0.066963">
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-009 registering with an already-used email is rejected" time="0.065495291">
         </testcase>
-        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-011 registration rejected when email is missing" time="0.0049095">
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-011 registration rejected when email is missing" time="0.004118042">
         </testcase>
-        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-012 registration rejected when password is missing" time="0.005460917">
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-012 registration rejected when password is missing" time="0.004436333">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us002-signin.test.ts" timestamp="2026-12-21T09:23:10.635Z" hostname="90274fc9acac" tests="3" failures="2" errors="0" skipped="0" time="4.64256271">
-        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-001 sign in with correct credentials returns a session token" time="3.634299127">
+    <testsuite name="tests/integration/us002-signin.test.ts" timestamp="2026-12-21T09:39:42.174Z" hostname="8cae83611ea8" tests="3" failures="2" errors="0" skipped="0" time="3.265405543">
+        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-001 sign in with correct credentials returns a session token" time="2.583238543">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
@@ -63,7 +89,7 @@ AssertionError: expected { Object (sessionToken) } to have property &quot;token&
  ❯ tests/integration/us002-signin.test.ts:34:33
             </failure>
         </testcase>
-        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-003 sign in with correct email but wrong password is rejected with a generic message" time="0.158105375">
+        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-003 sign in with correct email but wrong password is rejected with a generic message" time="0.236626">
             <failure message="expected &apos;The email or password you entered is …&apos; not to match /password/i" type="AssertionError">
 AssertionError: expected &apos;The email or password you entered is …&apos; not to match /password/i
 
@@ -76,7 +102,31 @@ AssertionError: expected &apos;The email or password you entered is …&apos; no
  ❯ tests/integration/us002-signin.test.ts:60:45
             </failure>
         </testcase>
-        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-004 sign in with an email that has no account gets the same generic rejection" time="0.154848167">
+        <testcase classname="tests/integration/us002-signin.test.ts" name="US-002 sign in to my account &gt; TC-004 sign in with an email that has no account gets the same generic rejection" time="0.217802166">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us003-signout.test.ts" timestamp="2026-12-21T09:39:42.180Z" hostname="8cae83611ea8" tests="3" failures="3" errors="0" skipped="0" time="3.734344586">
+        <testcase classname="tests/integration/us003-signout.test.ts" name="US-003 sign out and end my session &gt; TC-021 sign out ends the session" time="2.978814918">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="expected { Object (sessionToken) } to have property &quot;token&quot;" type="AssertionError">
+AssertionError: expected { Object (sessionToken) } to have property &quot;token&quot;
+ ❯ tests/integration/us003-signout.test.ts:34:33
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us003-signout.test.ts" name="US-003 sign out and end my session &gt; TC-023 ended session cannot fetch library data" time="0.161852292">
+            <failure message="expected { Object (sessionToken) } to have property &quot;token&quot;" type="AssertionError">
+AssertionError: expected { Object (sessionToken) } to have property &quot;token&quot;
+ ❯ tests/integration/us003-signout.test.ts:60:33
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us003-signout.test.ts" name="US-003 sign out and end my session &gt; TC-025 session rejected after reaching configured inactivity expiry" time="0.156407417">
+            <failure message="expected { Object (sessionToken) } to have property &quot;token&quot;" type="AssertionError">
+AssertionError: expected { Object (sessionToken) } to have property &quot;token&quot;
+ ❯ tests/integration/us003-signout.test.ts:98:33
+            </failure>
         </testcase>
     </testsuite>
 </testsuites>

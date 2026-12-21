@@ -81,4 +81,9 @@ export class AuthService {
     const sessionToken = await this.sessionsRepository.create(account.id);
     return { sessionToken };
   }
+
+  /** Revokes the current session's token so it can no longer be used. */
+  async signOut(token: string): Promise<void> {
+    await this.sessionsRepository.revoke(token);
+  }
 }

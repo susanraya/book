@@ -7,6 +7,8 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataForm, DataList } from "@/blocks";
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 
 const { Button, Empty } = UI;
 
@@ -143,6 +145,18 @@ export default function Screen() {
     );
   }
 
+  async function handleSignOut() {
+    try {
+      await api.POST("/auth/sign-out");
+    } catch {
+      // The session ends locally either way: a dropped call to revoke it server-side
+      // must not trap the user on a page that still looks signed in.
+    } finally {
+      clearSessionToken();
+      navigate("sign-in");
+    }
+  }
+
   const renameTarget =
     panel && panel.mode === "rename" ? shelves.find((s) => s.id === panel.id) : null;
 
@@ -188,7 +202,7 @@ export default function Screen() {
               color: fg,
               border: "1px solid " + hair,
             }}
-            onClick={() => navigate("sign-in")}
+            onClick={handleSignOut}
           >
             Sign out
           </Button>

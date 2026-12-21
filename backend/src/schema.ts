@@ -18,4 +18,5 @@ export const sessions = pgTable("sessions", {
     .references(() => users.id),
   token: text("token").notNull().unique(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastActivityAt: timestamp("last_activity_at").notNull().defaultNow(),
 });
