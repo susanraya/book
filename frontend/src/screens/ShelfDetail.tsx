@@ -8,9 +8,8 @@ import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataForm, DataList } from "@/blocks";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Label, Select, Tabs, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { X, Clock, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 
 const MAX_BOOKS_PER_SHELF = 50;
@@ -21,14 +20,62 @@ const SHELVES = [
     name: "Winter nonfiction",
     hidden: 0,
     books: [
-      { id: "bk_91", title: "The Wager", author: "David Grann", is_read: false, created_at: "2026-12-19T20:14:00Z" },
-      { id: "bk_88", title: "Empire of Pain", author: "Patrick Radden Keefe", is_read: false, created_at: "2026-12-17T08:02:00Z" },
-      { id: "bk_84", title: "Vermeer's Hat", author: "Timothy Brook", is_read: true, created_at: "2026-12-15T19:40:00Z" },
-      { id: "bk_80", title: "Entangled Life", author: "Merlin Sheldrake", is_read: true, created_at: "2026-12-12T07:25:00Z" },
-      { id: "bk_76", title: "A Paradise Built in Hell", author: "Rebecca Solnit", is_read: false, created_at: "2026-12-09T21:11:00Z" },
-      { id: "bk_71", title: "The Sixth Extinction", author: "Elizabeth Kolbert", is_read: true, created_at: "2026-12-06T16:55:00Z" },
-      { id: "bk_67", title: "Say Nothing", author: "Patrick Radden Keefe", is_read: true, created_at: "2026-12-02T09:30:00Z" },
-      { id: "bk_60", title: "Index, A History of the", author: "Dennis Duncan", is_read: false, created_at: "2026-11-28T18:05:00Z" },
+      {
+        id: "bk_91",
+        title: "The Wager",
+        author: "David Grann",
+        is_read: false,
+        created_at: "2026-12-19T20:14:00Z",
+      },
+      {
+        id: "bk_88",
+        title: "Empire of Pain",
+        author: "Patrick Radden Keefe",
+        is_read: false,
+        created_at: "2026-12-17T08:02:00Z",
+      },
+      {
+        id: "bk_84",
+        title: "Vermeer's Hat",
+        author: "Timothy Brook",
+        is_read: true,
+        created_at: "2026-12-15T19:40:00Z",
+      },
+      {
+        id: "bk_80",
+        title: "Entangled Life",
+        author: "Merlin Sheldrake",
+        is_read: true,
+        created_at: "2026-12-12T07:25:00Z",
+      },
+      {
+        id: "bk_76",
+        title: "A Paradise Built in Hell",
+        author: "Rebecca Solnit",
+        is_read: false,
+        created_at: "2026-12-09T21:11:00Z",
+      },
+      {
+        id: "bk_71",
+        title: "The Sixth Extinction",
+        author: "Elizabeth Kolbert",
+        is_read: true,
+        created_at: "2026-12-06T16:55:00Z",
+      },
+      {
+        id: "bk_67",
+        title: "Say Nothing",
+        author: "Patrick Radden Keefe",
+        is_read: true,
+        created_at: "2026-12-02T09:30:00Z",
+      },
+      {
+        id: "bk_60",
+        title: "Index, A History of the",
+        author: "Dennis Duncan",
+        is_read: false,
+        created_at: "2026-11-28T18:05:00Z",
+      },
     ],
   },
   {
@@ -36,21 +83,68 @@ const SHELVES = [
     name: "Reread someday",
     hidden: 42,
     books: [
-      { id: "bk_52", title: "Piranesi", author: "Susanna Clarke", is_read: true, created_at: "2026-11-21T10:12:00Z" },
-      { id: "bk_49", title: "Gilead", author: "Marilynne Robinson", is_read: true, created_at: "2026-11-14T17:48:00Z" },
-      { id: "bk_45", title: "Train Dreams", author: "Denis Johnson", is_read: false, created_at: "2026-11-08T20:33:00Z" },
-      { id: "bk_41", title: "The Remains of the Day", author: "Kazuo Ishiguro", is_read: true, created_at: "2026-10-30T12:19:00Z" },
-      { id: "bk_38", title: "Stoner", author: "John Williams", is_read: true, created_at: "2026-10-22T08:44:00Z" },
-      { id: "bk_33", title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", is_read: false, created_at: "2026-10-11T15:27:00Z" },
-      { id: "bk_28", title: "Wolf Hall", author: "Hilary Mantel", is_read: true, created_at: "2026-09-29T19:02:00Z" },
-      { id: "bk_21", title: "Lincoln in the Bardo", author: "George Saunders", is_read: false, created_at: "2026-09-18T07:51:00Z" },
+      {
+        id: "bk_52",
+        title: "Piranesi",
+        author: "Susanna Clarke",
+        is_read: true,
+        created_at: "2026-11-21T10:12:00Z",
+      },
+      {
+        id: "bk_49",
+        title: "Gilead",
+        author: "Marilynne Robinson",
+        is_read: true,
+        created_at: "2026-11-14T17:48:00Z",
+      },
+      {
+        id: "bk_45",
+        title: "Train Dreams",
+        author: "Denis Johnson",
+        is_read: false,
+        created_at: "2026-11-08T20:33:00Z",
+      },
+      {
+        id: "bk_41",
+        title: "The Remains of the Day",
+        author: "Kazuo Ishiguro",
+        is_read: true,
+        created_at: "2026-10-30T12:19:00Z",
+      },
+      {
+        id: "bk_38",
+        title: "Stoner",
+        author: "John Williams",
+        is_read: true,
+        created_at: "2026-10-22T08:44:00Z",
+      },
+      {
+        id: "bk_33",
+        title: "The Left Hand of Darkness",
+        author: "Ursula K. Le Guin",
+        is_read: false,
+        created_at: "2026-10-11T15:27:00Z",
+      },
+      {
+        id: "bk_28",
+        title: "Wolf Hall",
+        author: "Hilary Mantel",
+        is_read: true,
+        created_at: "2026-09-29T19:02:00Z",
+      },
+      {
+        id: "bk_21",
+        title: "Lincoln in the Bardo",
+        author: "George Saunders",
+        is_read: false,
+        created_at: "2026-09-18T07:51:00Z",
+      },
     ],
   },
   { id: "shl_shorts", name: "Short stories", hidden: 0, books: [] },
 ];
 
-const DAY = (iso) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const DAY = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 const HAIR = "1px solid rgba(23, 23, 23, 0.10)";
 const GLASS = {
@@ -93,18 +187,25 @@ export default function Screen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [pending]);
 
-  const patchShelf = (fn) =>
-    setShelves((list) => list.map((s) => (s.id === shelfId ? fn(s) : s)));
+  const patchShelf = (fn) => setShelves((list) => list.map((s) => (s.id === shelfId ? fn(s) : s)));
 
   if (!shelf) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6" style={{ fontFamily: brand.fontBody, color: brand.primaryColor }}>
+      <div
+        className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6"
+        style={{ fontFamily: brand.fontBody, color: brand.primaryColor }}
+      >
         <h1 className="text-[30px] font-semibold tracking-tight">Shelf not found</h1>
-        <p className="mt-4 max-w-md text-[16px] leading-relaxed" style={{ color: brand.neutralColor }}>
-          This shelf is not in your library. It may have been deleted, or it belongs to someone else.
-          book only ever shows the shelves and books on your own account.
+        <p
+          className="mt-4 max-w-md text-[16px] leading-relaxed"
+          style={{ color: brand.neutralColor }}
+        >
+          This shelf is not in your library. It may have been deleted, or it belongs to someone
+          else. book only ever shows the shelves and books on your own account.
         </p>
-        <Button className="mt-6 rounded-[99px]" onClick={() => navigate("library")}>Back to my library</Button>
+        <Button className="mt-6 rounded-[99px]" onClick={() => navigate("library")}>
+          Back to my library
+        </Button>
       </div>
     );
   }
@@ -115,7 +216,7 @@ export default function Screen() {
   const readCount = shelf.books.filter((b) => b.is_read).length;
 
   const filtered = shelf.books.filter((b) =>
-    tab === "all" ? true : tab === "read" ? b.is_read : !b.is_read
+    tab === "all" ? true : tab === "read" ? b.is_read : !b.is_read,
   );
 
   const items = filtered.map((b) => ({
@@ -130,8 +231,8 @@ export default function Screen() {
     shelf.books.length === 0
       ? "No books on this shelf yet. Add the first one with the form above."
       : tab === "read"
-      ? "Nothing marked read on this shelf yet."
-      : "Everything on this shelf is already marked read.";
+        ? "Nothing marked read on this shelf yet."
+        : "Everything on this shelf is already marked read.";
 
   const addBook = (values) => {
     const title = (values.title || "").trim();
@@ -157,7 +258,9 @@ export default function Screen() {
         ...s,
         books: s.books.map((b) => (b.id === book.id ? { ...b, is_read: !b.is_read } : b)),
       }));
-      setNotice({ text: "“" + book.title + "” marked " + (book.is_read ? "not read" : "read") + "." });
+      setNotice({
+        text: "“" + book.title + "” marked " + (book.is_read ? "not read" : "read") + ".",
+      });
     }
     if (key === "delete") setPending(book);
   };
@@ -197,10 +300,16 @@ export default function Screen() {
 
       <header className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[30px] font-semibold leading-tight tracking-tight sm:text-[34px]" style={{ fontFamily: brand.fontHeading }}>
+          <h1
+            className="text-[30px] font-semibold leading-tight tracking-tight sm:text-[34px]"
+            style={{ fontFamily: brand.fontHeading }}
+          >
             {shelf.name}
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]" style={{ color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}>
+          <p
+            className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]"
+            style={{ color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}
+          >
             <span>Newest first.</span>
             <Clock size={14} aria-hidden="true" />
             <span>{listState === "loading" ? "Checking for changes" : "Synced " + synced}</span>
@@ -209,7 +318,11 @@ export default function Screen() {
 
         <div className="flex items-end gap-3">
           <div>
-            <Label htmlFor="shelf-picker" className="block text-[13px]" style={{ color: brand.neutralColor }}>
+            <Label
+              htmlFor="shelf-picker"
+              className="block text-[13px]"
+              style={{ color: brand.neutralColor }}
+            >
               Shelf
             </Label>
             <Select
@@ -243,7 +356,13 @@ export default function Screen() {
           role="img"
           aria-label={
             shelf.books.length
-              ? "Shelf strip. " + readCount + " of " + shelf.books.length + " shown books read, " + free + " free slots."
+              ? "Shelf strip. " +
+                readCount +
+                " of " +
+                shelf.books.length +
+                " shown books read, " +
+                free +
+                " free slots."
               : "Empty shelf strip with " + free + " free slots."
           }
           className="flex h-[86px] items-end gap-[3px] pb-0"
@@ -255,11 +374,12 @@ export default function Screen() {
               className="bk-spine"
               style={{
                 height: 46 + ((b.title.length * 7) % 30) + "px",
-                width: 9 + ((b.author.length % 4) * 3) + "px",
+                width: 9 + (b.author.length % 4) * 3 + "px",
                 borderRadius: "4px 4px 2px 2px",
                 backgroundColor: b.is_read ? brand.primaryColor : "rgba(23, 23, 23, 0.08)",
                 border: b.is_read ? "none" : "1px solid rgba(23, 23, 23, 0.28)",
-                transition: "height 360ms cubic-bezier(0.2, 0.75, 0.2, 1), background-color 200ms cubic-bezier(0.2, 0.75, 0.2, 1)",
+                transition:
+                  "height 360ms cubic-bezier(0.2, 0.75, 0.2, 1), background-color 200ms cubic-bezier(0.2, 0.75, 0.2, 1)",
               }}
             />
           ))}
@@ -272,14 +392,19 @@ export default function Screen() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[15px]" style={{ fontVariantNumeric: "tabular-nums" }}>
-            <strong className="font-semibold">{count} of {MAX_BOOKS_PER_SHELF}</strong>
+            <strong className="font-semibold">
+              {count} of {MAX_BOOKS_PER_SHELF}
+            </strong>
             <span style={{ color: brand.neutralColor }}> slots used. {free} free.</span>
           </p>
           <p className="text-[15px]" style={{ color: brand.neutralColor }}>
             {readCount} read, {shelf.books.length - readCount} still to read
           </p>
         </div>
-        <div className="mt-3 h-[6px] w-full overflow-hidden rounded-[99px]" style={{ backgroundColor: "rgba(23, 23, 23, 0.10)" }}>
+        <div
+          className="mt-3 h-[6px] w-full overflow-hidden rounded-[99px]"
+          style={{ backgroundColor: "rgba(23, 23, 23, 0.10)" }}
+        >
           <div
             className="bk-bar h-full rounded-[99px]"
             style={{
@@ -332,11 +457,15 @@ export default function Screen() {
         </div>
 
         {isFull ? (
-          <div className="mt-3 flex items-start gap-3 text-[16px] leading-relaxed" style={{ color: brand.neutralColor }}>
+          <div
+            className="mt-3 flex items-start gap-3 text-[16px] leading-relaxed"
+            style={{ color: brand.neutralColor }}
+          >
             <AlertCircle size={18} aria-hidden="true" className="mt-[3px] shrink-0" />
             <p>
-              {shelf.name} holds {MAX_BOOKS_PER_SHELF} of {MAX_BOOKS_PER_SHELF} books, the limit for every shelf in
-              book. Delete a book below to free a slot, or put the next one on another shelf.
+              {shelf.name} holds {MAX_BOOKS_PER_SHELF} of {MAX_BOOKS_PER_SHELF} books, the limit for
+              every shelf in book. Delete a book below to free a slot, or put the next one on
+              another shelf.
             </p>
           </div>
         ) : formOpen ? (
@@ -363,7 +492,10 @@ export default function Screen() {
             Books on this shelf
           </h2>
           {shelf.hidden > 0 ? (
-            <p className="text-[15px]" style={{ color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}>
+            <p
+              className="text-[15px]"
+              style={{ color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}
+            >
               Showing the {shelf.books.length} newest of {count}
             </p>
           ) : null}
@@ -382,12 +514,18 @@ export default function Screen() {
         </div>
 
         {listState === "error" ? (
-          <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[15px]" style={GLASS}>
+          <div
+            role="alert"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[15px]"
+            style={GLASS}
+          >
             <span className="flex items-center gap-2">
               <AlertCircle size={16} aria-hidden="true" />
               The connection dropped before this shelf finished loading. Nothing you added was lost.
             </span>
-            <Button className="rounded-[99px]" onClick={() => setListState("loading")}>Try again</Button>
+            <Button className="rounded-[99px]" onClick={() => setListState("loading")}>
+              Try again
+            </Button>
           </div>
         ) : null}
 
@@ -395,7 +533,15 @@ export default function Screen() {
           <DataList
             items={items}
             searchable
-            state={listState === "loading" ? "loading" : listState === "error" ? "error" : items.length ? "ready" : "empty"}
+            state={
+              listState === "loading"
+                ? "loading"
+                : listState === "error"
+                  ? "error"
+                  : items.length
+                    ? "ready"
+                    : "empty"
+            }
             emptyText={emptyText}
             actions={[
               { key: "toggle", label: "Toggle read" },
@@ -427,18 +573,23 @@ export default function Screen() {
               backgroundColor: brand.backgroundColor,
               border: HAIR,
               borderRadius: "28px",
-              boxShadow: "rgba(109, 108, 103, 0.28) 0px -18px 28px 0px, rgba(0, 0, 0, 0.12) 0px 10px 30px 0px",
+              boxShadow:
+                "rgba(109, 108, 103, 0.28) 0px -18px 28px 0px, rgba(0, 0, 0, 0.12) 0px 10px 30px 0px",
             }}
           >
             <h2 id="confirm-title" className="text-[16px] font-semibold">
               Delete “{pending.title}”?
             </h2>
             <p className="mt-3 text-[16px] leading-relaxed" style={{ color: brand.neutralColor }}>
-              It leaves {shelf.name} and frees one slot. {pending.author}’s book is not stored anywhere else, so this
-              cannot be undone.
+              It leaves {shelf.name} and frees one slot. {pending.author}’s book is not stored
+              anywhere else, so this cannot be undone.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="secondary" className="bk-focus min-h-[44px] rounded-[99px]" onClick={() => setPending(null)}>
+              <Button
+                variant="secondary"
+                className="bk-focus min-h-[44px] rounded-[99px]"
+                onClick={() => setPending(null)}
+              >
                 Keep it
               </Button>
               <button

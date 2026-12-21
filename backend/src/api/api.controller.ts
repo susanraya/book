@@ -13,20 +13,11 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** Self-register with email and password; rejects empty fields (400) and already-used email (409). Stores password bcrypt-hashed. */
-  @ApiOperation({
-    operationId: "post_auth_register",
-    summary: "Self-register with email and password; rejects empty fields (400) and already-used email (409). Stores password bcrypt-hashed.",
-  })
-  @Post("/auth/register")
-  postAuthRegister(): Record<string, string> {
-    return notImplemented("POST /auth/register");
-  }
-
   /** Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists. */
   @ApiOperation({
     operationId: "post_auth_sign_in",
-    summary: "Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists.",
+    summary:
+      "Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists.",
   })
   @HttpCode(200)
   @Post("/auth/sign-in")
@@ -89,7 +80,8 @@ export class ApiController {
   /** List a shelf's books newest-first with title, author and read status; empty list when none. */
   @ApiOperation({
     operationId: "get_shelves_id_books",
-    summary: "List a shelf's books newest-first with title, author and read status; empty list when none.",
+    summary:
+      "List a shelf's books newest-first with title, author and read status; empty list when none.",
   })
   @Get("/shelves/:id/books")
   getShelvesIdBooks(): Record<string, string> {
@@ -99,7 +91,8 @@ export class ApiController {
   /** Add a book with required title and author; starts not-read. Blocked when the shelf is full. */
   @ApiOperation({
     operationId: "post_shelves_id_books",
-    summary: "Add a book with required title and author; starts not-read. Blocked when the shelf is full.",
+    summary:
+      "Add a book with required title and author; starts not-read. Blocked when the shelf is full.",
   })
   @Post("/shelves/:id/books")
   postShelvesIdBooks(): Record<string, string> {

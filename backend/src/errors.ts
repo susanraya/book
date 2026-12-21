@@ -1,0 +1,31 @@
+/**
+ * The API's error body and error codes.
+ *
+ * Every error response across every endpoint uses `ErrorDto`. Each endpoint response
+ * that can fail declares one of the codes below via `@ApiResponse({ type: ErrorDto })`.
+ */
+import { ApiProperty } from "@nestjs/swagger";
+
+/** The single shape every error response uses, across every endpoint. */
+export class ErrorDto {
+  @ApiProperty({
+    description: "A stable machine-readable error code.",
+    example: "EMAIL_ALREADY_REGISTERED",
+  })
+  code!: string;
+
+  @ApiProperty({ description: "A short human-readable message describing the error." })
+  message!: string;
+}
+
+export const AUTH_MISSING_FIELDS = {
+  status: 400,
+  code: "AUTH_MISSING_FIELDS",
+  message: "Email and password are both required.",
+};
+
+export const AUTH_EMAIL_ALREADY_REGISTERED = {
+  status: 409,
+  code: "EMAIL_ALREADY_REGISTERED",
+  message: "This email address is already registered.",
+};

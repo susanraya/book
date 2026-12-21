@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="12" failures="1" errors="0" time="49.346">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-21T09:02:11.347Z" hostname="9442031e4d0c" tests="3" failures="0" errors="0" skipped="0" time="0.002886042">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.001122833">
+        </testcase>
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.000640041">
+        </testcase>
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000339625">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-21T09:02:11.350Z" hostname="9442031e4d0c" tests="1" failures="0" errors="0" skipped="0" time="0.591206167">
+        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.025583917">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-21T09:02:11.350Z" hostname="9442031e4d0c" tests="4" failures="0" errors="0" skipped="0" time="4.076155627">
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac001 creates an account with the email as its unique login identifier and a hashed password" time="3.993986627">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac002 rejects an email that is already registered and creates no duplicate account" time="0.072928792">
+        </testcase>
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the email is missing" time="0.001700709">
+        </testcase>
+        <testcase classname="tests/unit/auth.service.test.ts" name="AuthService.register &gt; ac003 rejects registration when the password is missing" time="0.001847208">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us001-register.test.ts" timestamp="2026-12-21T09:02:11.352Z" hostname="9442031e4d0c" tests="4" failures="1" errors="0" skipped="0" time="10.729510505">
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-007 successful self-registration then sign-in" time="6.945887587">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="expected 404 to be 200 // Object.is equality" type="AssertionError">
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/integration/us001-register.test.ts:33:35
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-009 registering with an already-used email is rejected" time="0.107861792">
+        </testcase>
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-011 registration rejected when email is missing" time="0.017618667">
+        </testcase>
+        <testcase classname="tests/integration/us001-register.test.ts" name="US-001 self-register with email and password &gt; TC-012 registration rejected when password is missing" time="0.008303375">
+        </testcase>
+    </testsuite>
+</testsuites>

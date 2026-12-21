@@ -1,8 +1,12 @@
 /**
  * Drizzle tables.
  *
- * The approved architecture declared no data model, so there are no tables yet.
- * Add them here with `pgTable` from `drizzle-orm/pg-core`: `db()` creates every
- * table exported from this module the first time it connects.
+ * `db()` creates every table exported from this module the first time it connects.
  */
-export {};
+import { pgTable, text, uuid } from "drizzle-orm/pg-core";
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+});
