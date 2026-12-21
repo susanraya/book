@@ -41,3 +41,21 @@ export const AUTH_SESSION_INVALID = {
   code: "SESSION_INVALID",
   message: "Your session has ended or expired. Please sign in again.",
 };
+
+export const SHELF_NAME_REQUIRED = {
+  status: 400,
+  code: "SHELF_NAME_REQUIRED",
+  message: "A shelf name is required.",
+};
+
+export const SHELF_NAME_TOO_LONG = {
+  status: 400,
+  code: "SHELF_NAME_TOO_LONG",
+  message: "A shelf name must be at most 100 characters.",
+};
+
+export const SHELF_NAME_TAKEN = {
+  status: 409,
+  code: "SHELF_NAME_TAKEN",
+  message: "You already have a shelf with this name.",
+};

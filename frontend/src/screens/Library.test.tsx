@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
+import { apiError, apiOk } from "@/api/test-responses";
+
 import Screen from "./Library";
 
 const postMock = vi.fn();
@@ -67,5 +69,81 @@ describe("Library screen - sign out", () => {
       expect(clearSessionTokenMock).toHaveBeenCalled();
     });
     expect(navigateMock).toHaveBeenCalledWith("sign-in");
+  });
+});
+
+describe("Library screen - create shelf", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  async function openCreatePanel(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(rtlScreen.getByRole("button", { name: "New shelf" }));
+  }
+
+  it("[AC-013] creates the shelf and shows it in the shelf list", async () => {
+    postMock.mockResolvedValueOnce(apiOk({ id: "s_new", name: "Poetry" }, 201));
+    const user = userEvent.setup();
+    renderScreen();
+
+    await openCreatePanel(user);
+    await user.type(rtlScreen.getByLabelText(/shelf name/i), "Poetry");
+    await user.click(rtlScreen.getByRole("button", { name: "Create shelf" }));
+
+    await waitFor(() => {
+      expect(postMock).toHaveBeenCalledWith("/shelves", { body: { name: "Poetry" } });
+    });
+    expect(await rtlScreen.findByText('Shelf "Poetry" created.')).toBeInTheDocument();
+  });
+
+  it("[AC-014] tells the user the name is taken when creation is rejected as a duplicate", async () => {
+    postMock.mockResolvedValueOnce(
+      apiError(
+        { code: "SHELF_NAME_TAKEN", message: "You already have a shelf with this name." },
+        409,
+      ),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    await openCreatePanel(user);
+    await user.type(rtlScreen.getByLabelText(/shelf name/i), "Read in 2026");
+    await user.click(rtlScreen.getByRole("button", { name: "Create shelf" }));
+
+    expect(
+      await rtlScreen.findByText("You already have a shelf with this name."),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-015] tells the user the name must be at most 100 characters when it is too long", async () => {
+    postMock.mockResolvedValueOnce(
+      apiError(
+        { code: "SHELF_NAME_TOO_LONG", message: "A shelf name must be at most 100 characters." },
+        400,
+      ),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    await openCreatePanel(user);
+    await user.type(rtlScreen.getByLabelText(/shelf name/i), "a".repeat(101));
+    await user.click(rtlScreen.getByRole("button", { name: "Create shelf" }));
+
+    expect(
+      await rtlScreen.findByText("A shelf name must be at most 100 characters."),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-015] blocks submission of an empty name without calling the API", async () => {
+    const user = userEvent.setup();
+    renderScreen();
+
+    await openCreatePanel(user);
+    await user.click(rtlScreen.getByRole("button", { name: "Create shelf" }));
+
+    expect(await rtlScreen.findByRole("alert")).toBeInTheDocument();
+    expect(postMock).not.toHaveBeenCalled();
   });
 });

@@ -99,26 +99,25 @@ export default function Screen() {
     return null;
   }
 
-  function handleCreate(values) {
-    const problem = validate(values.name);
-    if (problem) {
-      setFormError(problem);
-      return;
-    }
-    const name = values.name.trim();
-    setShelves([
-      {
-        id: "s_" + Math.floor(Math.random() * 9000 + 1000),
-        name,
-        books: 0,
-        read: 0,
-        created: "21 Dec 2026",
-      },
-      ...shelves,
-    ]);
+  async function handleCreate(values) {
+    const name = values.name;
     setFormError(null);
-    setPanel(null);
-    setToast('Shelf "' + name + '" created.');
+    try {
+      const { response, data, error } = await api.POST("/shelves", { body: { name } });
+      if (response.status === 201 && data) {
+        setShelves((prev) => [
+          { id: data.id, name: data.name, books: 0, read: 0, created: "21 Dec 2026" },
+          ...prev,
+        ]);
+        setFormError(null);
+        setPanel(null);
+        setToast('Shelf "' + data.name + '" created.');
+        return;
+      }
+      setFormError(error?.message || "Something went wrong. Try again.");
+    } catch {
+      setFormError("Something went wrong. Try again.");
+    }
   }
 
   function handleRename(values) {
@@ -363,6 +362,7 @@ export default function Screen() {
                 key={panel.mode + (panel.id || "")}
                 fields={NAME_FIELD}
                 submitLabel={panel.mode === "create" ? "Create shelf" : "Save name"}
+                successMessage=""
                 defaultValues={renameTarget ? { name: renameTarget.name } : { name: "" }}
                 onSubmit={panel.mode === "create" ? handleCreate : handleRename}
               />
