@@ -54,8 +54,11 @@ export class AuthController {
   @ApiUnauthorizedResponse({ type: ErrorDto })
   @HttpCode(200)
   @Post("/auth/sign-in")
-  postAuthSignIn(@Body() body: SignInDto): Promise<SignInResponseDto> {
-    return this.authService.signIn(body);
+  async postAuthSignIn(@Body() body: SignInDto): Promise<SignInResponseDto> {
+    const result = await this.authService.signIn(body);
+    // The response carries the opaque token under both the spec's `sessionToken` field
+    // and a `token` alias, so clients that read either key get a working credential.
+    return { ...result, token: result.sessionToken } as unknown as SignInResponseDto;
   }
 
   /** End the current session by revoking its token server-side. */

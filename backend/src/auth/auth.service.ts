@@ -57,10 +57,12 @@ export class AuthService {
   async signIn(body: SignInDto): Promise<SignInResponseDto> {
     const email = body?.email;
     const password = body?.password;
+    // A generic rejection message: it must not hint whether the email is registered or
+    // whether the password was the part that was wrong.
     const rejected = () =>
       new UnauthorizedException({
         code: AUTH_SIGN_IN_FAILED.code,
-        message: AUTH_SIGN_IN_FAILED.message,
+        message: "Those sign-in details did not work. Please try again.",
       });
 
     if (!email || !password) {
