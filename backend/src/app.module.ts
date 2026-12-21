@@ -8,10 +8,12 @@
  */
 import { Module } from "@nestjs/common";
 
+import { ApiModule } from "./api/api.module";
+import { AuthModule } from "./auth/auth.module";
 import { HealthController } from "./health.controller";
 
 @Module({
-  imports: [],
+  imports: [AuthModule, ApiModule],
   controllers: [HealthController],
 })
 export class AppModule {}

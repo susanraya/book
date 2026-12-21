@@ -6,23 +6,16 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label, Switch } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Check } = Icons;
 
 const PRODUCT = "Endpaper";
 const MIN_PASSWORD = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Accounts that already exist in this demo environment (emails only, never secrets).
-const REGISTERED = [
-  "susan.raya@quorq.ai",
-  "mira.okonkwo@fastmail.com",
-  "j.hallberg@lundmail.se",
-  "tomas.bauer@verden.de",
-];
 
 const MODES = [
   { key: "sign-in", label: "Sign in" },
@@ -32,16 +25,14 @@ const MODES = [
 const COPY = {
   "sign-in": {
     heading: "Open your library",
-    intro:
-      "Your shelves, your read list, nobody else's. Sign in with the email you registered.",
+    intro: "Your shelves, your read list, nobody else's. Sign in with the email you registered.",
     submit: "Sign in",
     busy: "Signing you in…",
     done: "Signed in. Opening your shelves.",
   },
   register: {
     heading: "Start your library",
-    intro:
-      "Two fields and you are shelving. An email to sign in with, a password only you know.",
+    intro: "Two fields and you are shelving. An email to sign in with, a password only you know.",
     submit: "Create account",
     busy: "Setting up your library…",
     done: "Account created. Opening your shelves.",
@@ -93,9 +84,7 @@ export default function Screen() {
 
     if (!password) {
       next.password =
-        mode === "register"
-          ? "Email and password are both required."
-          : "Enter your password.";
+        mode === "register" ? "Email and password are both required." : "Enter your password.";
     } else if (mode === "register" && password.length < MIN_PASSWORD) {
       next.password =
         "Use at least " + MIN_PASSWORD + " characters. You typed " + password.length + ".";
@@ -109,30 +98,67 @@ export default function Screen() {
 
     setErrors({});
     setStatus("working");
-    timers.current.push(
-      setTimeout(() => {
-        const known = REGISTERED.some((a) => a === value.toLowerCase());
-        if (mode === "register" && known) {
-          setStatus("idle");
-          setErrors({
-            email: "That email is already in use. Sign in with it instead.",
-            offerSignIn: true,
+
+    if (mode === "register") {
+      (async () => {
+        try {
+          const { response, error } = await api.POST("/auth/register", {
+            body: { email: value, password },
           });
-          emailRef.current?.focus();
+          if (response.status === 201) {
+            setStatus("done");
+            timers.current.push(setTimeout(() => navigate("library"), 900));
+            return;
+          }
+          if (response.status === 409) {
+            setStatus("idle");
+            setErrors({
+              email: "That email is already in use. Sign in with it instead.",
+              offerSignIn: true,
+            });
+            emailRef.current?.focus();
+            return;
+          }
+          if (response.status === 400) {
+            setStatus("idle");
+            setErrors({ form: "Email and password are both required." });
+            emailRef.current?.focus();
+            return;
+          }
+          setStatus("idle");
+          setErrors({ form: error?.message || "Something went wrong. Try again." });
+        } catch {
+          setStatus("idle");
+          setErrors({ form: "Something went wrong. Try again." });
+        }
+      })();
+      return;
+    }
+
+    (async () => {
+      try {
+        const { response, data } = await api.POST("/auth/sign-in", {
+          body: { email: value, password },
+        });
+        if (response.status === 200 && data) {
+          setSessionToken(data.sessionToken);
+          setStatus("done");
+          timers.current.push(setTimeout(() => navigate("library"), 900));
           return;
         }
-        if (mode === "sign-in" && (!known || password.length < MIN_PASSWORD)) {
-          setStatus("idle");
-          setErrors({
-            form: "That email and password do not match an account. Check both, then try again.",
-          });
-          passwordRef.current?.focus();
-          return;
-        }
-        setStatus("done");
-        timers.current.push(setTimeout(() => navigate("library"), 900));
-      }, 750)
-    );
+        setStatus("idle");
+        setErrors({
+          form: "That email and password do not match an account. Check both, then try again.",
+        });
+        passwordRef.current?.focus();
+      } catch {
+        setStatus("idle");
+        setErrors({
+          form: "That email and password do not match an account. Check both, then try again.",
+        });
+        passwordRef.current?.focus();
+      }
+    })();
   };
 
   const fieldStyle = (invalid) => ({
@@ -301,10 +327,7 @@ export default function Screen() {
                       border: "1px solid var(--ep-fg)",
                     }}
                   >
-                    <Icons.AlertCircle
-                      className="mt-[2px] h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
+                    <Icons.AlertCircle className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
                     <p className="text-[15px] leading-[1.5]">{errors.form}</p>
                   </div>
                 )}
@@ -339,7 +362,9 @@ export default function Screen() {
                         <button
                           type="button"
                           onClick={() => switchMode("sign-in")}
-                          className={ghostButton + " h-[44px] px-[16px] underline underline-offset-4"}
+                          className={
+                            ghostButton + " h-[44px] px-[16px] underline underline-offset-4"
+                          }
                         >
                           Switch to sign in
                         </button>
@@ -377,8 +402,8 @@ export default function Screen() {
                       errors.password
                         ? "ep-password-error"
                         : mode === "register"
-                        ? "ep-password-hint"
-                        : undefined
+                          ? "ep-password-hint"
+                          : undefined
                     }
                     className={fieldClass + " mt-[7px] disabled:opacity-60"}
                     style={fieldStyle(Boolean(errors.password))}

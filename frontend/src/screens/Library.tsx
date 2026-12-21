@@ -7,10 +7,11 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataForm, DataList } from "@/blocks";
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Plus, X, Clock, Trash, AlertCircle, CheckCircle } = Icons;
 
 const ACCOUNT_EMAIL = "susan.raya@quorq.ai";
@@ -88,9 +89,11 @@ export default function Screen() {
     const value = (name || "").trim();
     if (!value) return "A shelf needs a name. Type one and try again.";
     if (value.length > 100)
-      return "That name is " + value.length + " characters. A shelf name must be 1 to 100 characters.";
+      return (
+        "That name is " + value.length + " characters. A shelf name must be 1 to 100 characters."
+      );
     const clash = shelves.find(
-      (s) => s.id !== exceptId && s.name.toLowerCase() === value.toLowerCase()
+      (s) => s.id !== exceptId && s.name.toLowerCase() === value.toLowerCase(),
     );
     if (clash) return 'The name "' + value + '" is taken. You already have that shelf.';
     return null;
@@ -104,7 +107,13 @@ export default function Screen() {
     }
     const name = values.name.trim();
     setShelves([
-      { id: "s_" + Math.floor(Math.random() * 9000 + 1000), name, books: 0, read: 0, created: "21 Dec 2026" },
+      {
+        id: "s_" + Math.floor(Math.random() * 9000 + 1000),
+        name,
+        books: 0,
+        read: 0,
+        created: "21 Dec 2026",
+      },
       ...shelves,
     ]);
     setFormError(null);
@@ -132,17 +141,31 @@ export default function Screen() {
     setToast(
       s.books === 0
         ? '"' + s.name + '" deleted.'
-        : '"' + s.name + '" and its ' + s.books + " books were deleted."
+        : '"' + s.name + '" and its ' + s.books + " books were deleted.",
     );
   }
 
-  const renameTarget = panel && panel.mode === "rename" ? shelves.find((s) => s.id === panel.id) : null;
+  async function handleSignOut() {
+    try {
+      await api.POST("/auth/sign-out");
+    } catch {
+      // The session ends locally either way: a dropped call to revoke it server-side
+      // must not trap the user on a page that still looks signed in.
+    } finally {
+      clearSessionToken();
+      navigate("sign-in");
+    }
+  }
+
+  const renameTarget =
+    panel && panel.mode === "rename" ? shelves.find((s) => s.id === panel.id) : null;
 
   const pillBtn = {
     borderRadius: 99,
     fontSize: 15,
     minHeight: 44,
-    transition: "transform 200ms cubic-bezier(0.2,0.75,0.2,1), background-color 200ms cubic-bezier(0.2,0.75,0.2,1)",
+    transition:
+      "transform 200ms cubic-bezier(0.2,0.75,0.2,1), background-color 200ms cubic-bezier(0.2,0.75,0.2,1)",
   };
 
   return (
@@ -173,8 +196,13 @@ export default function Screen() {
           <Button
             type="button"
             className="bk-focus bk-press px-[21px]"
-            style={{ ...pillBtn, background: "transparent", color: fg, border: "1px solid " + hair }}
-            onClick={() => navigate("sign-in")}
+            style={{
+              ...pillBtn,
+              background: "transparent",
+              color: fg,
+              border: "1px solid " + hair,
+            }}
+            onClick={handleSignOut}
           >
             Sign out
           </Button>
@@ -219,14 +247,23 @@ export default function Screen() {
             Library overview
           </h2>
           <div className="flex flex-wrap items-end justify-between gap-[21px]">
-            <dl className="flex items-end gap-[21px]" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <dl
+              className="flex items-end gap-[21px]"
+              style={{ fontVariantNumeric: "tabular-nums" }}
+            >
               {[
                 ["Shelves", shelves.length],
                 ["Books", totalBooks],
                 ["Read", totalRead],
               ].map(([label, value], i) => (
                 <div key={label} className="flex items-end gap-[21px]">
-                  {i > 0 && <span aria-hidden="true" className="h-[28px] w-px" style={{ background: hair }} />}
+                  {i > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="h-[28px] w-px"
+                      style={{ background: hair }}
+                    />
+                  )}
                   <div>
                     <dd className="font-semibold" style={{ fontSize: 28, lineHeight: 1.1 }}>
                       {value}
@@ -238,7 +275,11 @@ export default function Screen() {
             </dl>
             {shelves.length > 0 && (
               <div>
-                <div role="img" aria-label={spineLabel} className="flex h-[56px] items-end gap-[7px]">
+                <div
+                  role="img"
+                  aria-label={spineLabel}
+                  className="flex h-[56px] items-end gap-[7px]"
+                >
                   {shelves.map((s) => {
                     const h = Math.max(14, Math.round((s.books / maxBooks) * 56));
                     const readH = s.books ? Math.round(h * (s.read / s.books)) : 0;
@@ -300,7 +341,9 @@ export default function Screen() {
             aria-labelledby="panel-heading"
           >
             <h3 id="panel-heading" className="font-semibold" style={{ fontSize: 16 }}>
-              {panel.mode === "create" ? "Name your new shelf" : "Rename " + (renameTarget ? renameTarget.name : "")}
+              {panel.mode === "create"
+                ? "Name your new shelf"
+                : "Rename " + (renameTarget ? renameTarget.name : "")}
             </h3>
             <p className="mt-[7px]" style={{ fontSize: 15, color: muted }}>
               Up to 100 characters, and different from your other shelf names.
@@ -327,7 +370,12 @@ export default function Screen() {
             <Button
               type="button"
               className="bk-focus mt-[12px] px-[21px]"
-              style={{ ...pillBtn, background: "transparent", color: muted, border: "1px solid " + hair }}
+              style={{
+                ...pillBtn,
+                background: "transparent",
+                color: muted,
+                border: "1px solid " + hair,
+              }}
               onClick={() => {
                 setPanel(null);
                 setFormError(null);
@@ -344,7 +392,11 @@ export default function Screen() {
             style={{ ...glass, borderRadius: 50, border: "1px solid " + fg }}
             aria-labelledby="confirm-heading"
           >
-            <h3 id="confirm-heading" className="flex items-center gap-[7px] font-semibold" style={{ fontSize: 16 }}>
+            <h3
+              id="confirm-heading"
+              className="flex items-center gap-[7px] font-semibold"
+              style={{ fontSize: 16 }}
+            >
               <Trash className="h-4 w-4" aria-hidden="true" />
               Delete {confirmShelf.name}?
             </h3>
@@ -367,7 +419,12 @@ export default function Screen() {
               <Button
                 type="button"
                 className="bk-focus px-[21px]"
-                style={{ ...pillBtn, background: "transparent", color: fg, border: "1px solid " + hair }}
+                style={{
+                  ...pillBtn,
+                  background: "transparent",
+                  color: fg,
+                  border: "1px solid " + hair,
+                }}
                 onClick={() => setConfirmShelf(null)}
               >
                 Keep shelf
@@ -415,7 +472,13 @@ export default function Screen() {
           <div
             role="status"
             className="bk-rise pointer-events-auto flex items-center gap-[12px] px-[21px] py-[12px]"
-            style={{ ...glass, borderRadius: 99, background: fg, color: bg, border: "1px solid " + fg }}
+            style={{
+              ...glass,
+              borderRadius: 99,
+              background: fg,
+              color: bg,
+              border: "1px solid " + fg,
+            }}
           >
             <CheckCircle className="h-4 w-4" aria-hidden="true" />
             <span style={{ fontSize: 15 }}>{toast}</span>

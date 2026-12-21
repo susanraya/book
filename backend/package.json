@@ -18,10 +18,13 @@
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.0.0",
+    "bcrypt": "*",
+    "class-transformer": "*",
+    "class-validator": "*",
     "drizzle-orm": "^0.45.0",
+    "pg": "^8.13.0",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0",
-    "pg": "^8.13.0"
+    "rxjs": "^7.8.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.0",
@@ -29,6 +32,7 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/testing": "^11.0.0",
     "@swc/core": "^1.10.0",
+    "@types/bcrypt": "*",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
