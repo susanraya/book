@@ -7,6 +7,7 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
 const { Button, Input, Label, Switch } = UI;
 
@@ -15,14 +16,6 @@ const { Check } = Icons;
 const PRODUCT = "Endpaper";
 const MIN_PASSWORD = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Accounts that already exist in this demo environment (emails only, never secrets).
-const REGISTERED = [
-  "susan.raya@quorq.ai",
-  "mira.okonkwo@fastmail.com",
-  "j.hallberg@lundmail.se",
-  "tomas.bauer@verden.de",
-];
 
 const MODES = [
   { key: "sign-in", label: "Sign in" },
@@ -142,21 +135,30 @@ export default function Screen() {
       return;
     }
 
-    timers.current.push(
-      setTimeout(() => {
-        const known = REGISTERED.some((a) => a === value.toLowerCase());
-        if (!known || password.length < MIN_PASSWORD) {
-          setStatus("idle");
-          setErrors({
-            form: "That email and password do not match an account. Check both, then try again.",
-          });
-          passwordRef.current?.focus();
+    (async () => {
+      try {
+        const { response, data } = await api.POST("/auth/sign-in", {
+          body: { email: value, password },
+        });
+        if (response.status === 200 && data) {
+          setSessionToken(data.sessionToken);
+          setStatus("done");
+          timers.current.push(setTimeout(() => navigate("library"), 900));
           return;
         }
-        setStatus("done");
-        timers.current.push(setTimeout(() => navigate("library"), 900));
-      }, 750),
-    );
+        setStatus("idle");
+        setErrors({
+          form: "That email and password do not match an account. Check both, then try again.",
+        });
+        passwordRef.current?.focus();
+      } catch {
+        setStatus("idle");
+        setErrors({
+          form: "That email and password do not match an account. Check both, then try again.",
+        });
+        passwordRef.current?.focus();
+      }
+    })();
   };
 
   const fieldStyle = (invalid) => ({

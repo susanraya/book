@@ -6,11 +6,16 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import Screen from "./SignIn";
 
 const postMock = vi.fn();
+const setSessionTokenMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
     POST: (...args: unknown[]) => postMock(...args),
   },
+}));
+
+vi.mock("@/lib/api", () => ({
+  setSessionToken: (...args: unknown[]) => setSessionTokenMock(...args),
 }));
 
 function renderScreen() {
@@ -24,6 +29,65 @@ function renderScreen() {
 async function openRegisterTab(user: ReturnType<typeof userEvent.setup>) {
   await user.click(rtlScreen.getByRole("button", { name: "Create account" }));
 }
+
+describe("SignIn screen - sign in", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    setSessionTokenMock.mockReset();
+  });
+
+  it("[AC-004] signs in and opens the personal library on correct credentials", async () => {
+    const sessionToken = crypto.randomUUID();
+    postMock.mockResolvedValueOnce({
+      response: { status: 200 },
+      data: { sessionToken },
+      error: undefined,
+    });
+    const user = userEvent.setup();
+    renderScreen();
+
+    const emailInput = rtlScreen.getByLabelText("Email address");
+    await user.clear(emailInput);
+    await user.type(emailInput, "susan.raya@quorq.ai");
+    await user.type(rtlScreen.getByLabelText("Password"), "a-strong-password");
+
+    await user.click(rtlScreen.getAllByRole("button", { name: "Sign in" }).at(-1)!);
+
+    await waitFor(() => {
+      expect(postMock).toHaveBeenCalledWith("/auth/sign-in", {
+        body: { email: "susan.raya@quorq.ai", password: "a-strong-password" },
+      });
+    });
+
+    expect(await rtlScreen.findByText("Signed in. Opening your shelves.")).toBeInTheDocument();
+    expect(setSessionTokenMock).toHaveBeenCalledWith(sessionToken);
+  });
+
+  it("[AC-005] rejects a mismatched email/password combination with a generic message", async () => {
+    postMock.mockResolvedValueOnce({
+      response: { status: 401 },
+      data: undefined,
+      error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." },
+    });
+    const user = userEvent.setup();
+    renderScreen();
+
+    const emailInput = rtlScreen.getByLabelText("Email address");
+    await user.clear(emailInput);
+    await user.type(emailInput, "unknown.person@example.com");
+    await user.type(rtlScreen.getByLabelText("Password"), "wrong-password");
+
+    await user.click(rtlScreen.getAllByRole("button", { name: "Sign in" }).at(-1)!);
+
+    expect(
+      await rtlScreen.findByText(
+        "That email and password do not match an account. Check both, then try again.",
+      ),
+    ).toBeInTheDocument();
+    expect(rtlScreen.queryByText("Signed in. Opening your shelves.")).toBeNull();
+    expect(setSessionTokenMock).not.toHaveBeenCalled();
+  });
+});
 
 describe("SignIn screen - create account", () => {
   beforeEach(() => {

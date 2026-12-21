@@ -29,3 +29,9 @@ export const AUTH_EMAIL_ALREADY_REGISTERED = {
   code: "EMAIL_ALREADY_REGISTERED",
   message: "This email address is already registered.",
 };
+
+export const AUTH_SIGN_IN_FAILED = {
+  status: 401,
+  code: "SIGN_IN_FAILED",
+  message: "The email or password you entered is incorrect.",
+};

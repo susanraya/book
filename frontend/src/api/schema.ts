@@ -37,6 +37,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists. */
+        post: operations["post_auth_sign_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -67,6 +84,22 @@ export interface components {
             code: string;
             /** @description A short human-readable message describing the error. */
             message: string;
+        };
+        SignInDto: {
+            /**
+             * @description The email address to sign in with.
+             * @example maria.lopez@example.com
+             */
+            email: string;
+            /**
+             * @description The password to sign in with.
+             * @example P@ssw0rd1
+             */
+            password: string;
+        };
+        SignInResponseDto: {
+            /** @description An opaque session token to use as the authentication credential for subsequent requests. */
+            sessionToken: string;
         };
     };
     responses: never;
@@ -124,6 +157,37 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    post_auth_sign_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResponseDto"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

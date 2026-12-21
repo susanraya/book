@@ -66,6 +66,48 @@
           "Auth"
         ]
       }
+    },
+    "/auth/sign-in": {
+      "post": {
+        "operationId": "post_auth_sign_in",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists.",
+        "tags": [
+          "Auth"
+        ]
+      }
     }
   },
   "info": {
@@ -130,6 +172,37 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "SignInDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address to sign in with.",
+            "example": "maria.lopez@example.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "The password to sign in with.",
+            "example": "P@ssw0rd1"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SignInResponseDto": {
+        "type": "object",
+        "properties": {
+          "sessionToken": {
+            "type": "string",
+            "description": "An opaque session token to use as the authentication credential for subsequent requests."
+          }
+        },
+        "required": [
+          "sessionToken"
         ]
       }
     }

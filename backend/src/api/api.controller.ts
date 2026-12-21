@@ -13,18 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists. */
-  @ApiOperation({
-    operationId: "post_auth_sign_in",
-    summary:
-      "Sign in with email and password; returns an opaque session token in the body. Failures use a generic message that does not reveal whether the email exists.",
-  })
-  @HttpCode(200)
-  @Post("/auth/sign-in")
-  postAuthSignIn(): Record<string, string> {
-    return notImplemented("POST /auth/sign-in");
-  }
-
   /** End the current session by revoking its token server-side. */
   @ApiOperation({
     operationId: "post_auth_sign_out",

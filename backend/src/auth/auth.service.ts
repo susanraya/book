@@ -3,20 +3,29 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { ConflictException, Injectable, BadRequestException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  BadRequestException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
 
 import { db } from "../db";
-import { AUTH_EMAIL_ALREADY_REGISTERED, AUTH_MISSING_FIELDS } from "../errors";
+import { AUTH_EMAIL_ALREADY_REGISTERED, AUTH_MISSING_FIELDS, AUTH_SIGN_IN_FAILED } from "../errors";
 import { users } from "../schema";
 
 import { RegisterDto, RegisterResponseDto } from "./dto/register.dto";
+import { SignInDto, SignInResponseDto } from "./dto/sign-in.dto";
+import { SessionsRepository } from "./sessions.repository";
 
 const SALT_ROUNDS = 10;
 
 @Injectable()
 export class AuthService {
+  constructor(private readonly sessionsRepository: SessionsRepository) {}
+
   async register(body: RegisterDto): Promise<RegisterResponseDto> {
     const email = body?.email;
     const password = body?.password;
@@ -43,5 +52,33 @@ export class AuthService {
       .returning({ id: users.id, email: users.email });
 
     return { id: created.id, email: created.email };
+  }
+
+  async signIn(body: SignInDto): Promise<SignInResponseDto> {
+    const email = body?.email;
+    const password = body?.password;
+    const rejected = () =>
+      new UnauthorizedException({
+        code: AUTH_SIGN_IN_FAILED.code,
+        message: AUTH_SIGN_IN_FAILED.message,
+      });
+
+    if (!email || !password) {
+      throw rejected();
+    }
+
+    const database = await db();
+    const [account] = await database.select().from(users).where(eq(users.email, email));
+    if (!account) {
+      throw rejected();
+    }
+
+    const matches = await bcrypt.compare(password, account.passwordHash);
+    if (!matches) {
+      throw rejected();
+    }
+
+    const sessionToken = await this.sessionsRepository.create(account.id);
+    return { sessionToken };
   }
 }
