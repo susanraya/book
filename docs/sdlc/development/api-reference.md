@@ -8,15 +8,15 @@
 | POST | /auth/register | postAuthRegister | `backend/src/auth/auth.controller.ts:41` | — |
 | POST | /auth/sign-in | postAuthSignIn | `backend/src/auth/auth.controller.ts:56` | — |
 | POST | /auth/sign-out | postAuthSignOut | `backend/src/auth/auth.controller.ts:73` | — |
-| DELETE | /books/{id} | deleteBooksId | `backend/src/api/api.controller.ts:43` | — |
-| PATCH | /books/{id} | patchBooksId | `backend/src/api/api.controller.ts:32` | — |
+| DELETE | /books/{id} | deleteBooksId | `backend/src/books/books.controller.ts:96` | — |
+| PATCH | /books/{id} | patchBooksId | `backend/src/books/books.controller.ts:77` | — |
 | GET | /health | health | `backend/src/health.controller.ts:9` | — |
 | GET | /shelves | getShelves | `backend/src/shelves/shelves.controller.ts:35` | — |
 | POST | /shelves | postShelves | `backend/src/shelves/shelves.controller.ts:51` | — |
 | DELETE | /shelves/{id} | deleteShelvesId | `backend/src/shelves/shelves.controller.ts:89` | — |
 | PATCH | /shelves/{id} | patchShelvesId | `backend/src/shelves/shelves.controller.ts:70` | — |
-| GET | /shelves/{id}/books | getShelvesIdBooks | `backend/src/api/api.controller.ts:22` | — |
-| POST | /shelves/{id}/books | postShelvesIdBooks | `backend/src/books/books.controller.ts:38` | — |
+| GET | /shelves/{id}/books | getShelvesIdBooks | `backend/src/books/books.controller.ts:60` | — |
+| POST | /shelves/{id}/books | postShelvesIdBooks | `backend/src/books/books.controller.ts:41` | — |
 <!-- sdlc:auto:end endpoints -->
 
 <!-- sdlc:auto:start drift -->
@@ -40,5 +40,5 @@
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `5f9c6c8`
+Generated from commit `edc18d0`
 <!-- sdlc:auto:end source -->
