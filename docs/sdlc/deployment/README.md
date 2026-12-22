@@ -3,11 +3,11 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start narrative -->
-### DEPLOY-39d5453392bd · approved · source: deployment:39d5453392bd
+### DEPLOY-757d408 · approved · source: deployment:757d408ec83a
 
 _2026-12-21_
 
-Deployment of version 39d5453392bd is live. Frontend and backend endpoints are deployed and reachable at the URLs below.
+Version 757d408ec83a of book2 react nestjs is deployed and currently live. Frontend and backend endpoints are reachable at the URLs provided.
 
-Status: live. Version: 39d5453392bd. Frontend URL: https://p9501e93d748f.dshared.amplifyapp.local. Backend URL: https://9501e93d748f.local.awsapprunner.local. No further deployment metadata (date/time of release, approver, rollback plan, or prior attempts) was provided in the input.
+Status: live. Version: 757d408ec83a. Frontend URL: https://p9501e93d748f.dshared.amplifyapp.local. Backend URL: https://9501e93d748f.local.awsapprunner.local. No further details (deployer, approval process, rollback plan, or incidents) were included in the input.
 <!-- sdlc:auto:end narrative -->

@@ -8,15 +8,15 @@
 | POST | /auth/register | postAuthRegister | `backend/src/auth/auth.controller.ts:41` | — |
 | POST | /auth/sign-in | postAuthSignIn | `backend/src/auth/auth.controller.ts:56` | — |
 | POST | /auth/sign-out | postAuthSignOut | `backend/src/auth/auth.controller.ts:73` | — |
-| DELETE | /books/{id} | deleteBooksId | `backend/src/api/api.controller.ts:95` | — |
-| PATCH | /books/{id} | patchBooksId | `backend/src/api/api.controller.ts:84` | — |
+| DELETE | /books/{id} | deleteBooksId | `backend/src/api/api.controller.ts:43` | — |
+| PATCH | /books/{id} | patchBooksId | `backend/src/api/api.controller.ts:32` | — |
 | GET | /health | health | `backend/src/health.controller.ts:9` | — |
-| GET | /shelves | getShelves | `backend/src/api/api.controller.ts:21` | — |
-| POST | /shelves | postShelves | `backend/src/api/api.controller.ts:31` | — |
-| DELETE | /shelves/{id} | deleteShelvesId | `backend/src/api/api.controller.ts:52` | — |
-| PATCH | /shelves/{id} | patchShelvesId | `backend/src/api/api.controller.ts:41` | — |
-| GET | /shelves/{id}/books | getShelvesIdBooks | `backend/src/api/api.controller.ts:63` | — |
-| POST | /shelves/{id}/books | postShelvesIdBooks | `backend/src/api/api.controller.ts:74` | — |
+| GET | /shelves | getShelves | `backend/src/shelves/shelves.controller.ts:35` | — |
+| POST | /shelves | postShelves | `backend/src/shelves/shelves.controller.ts:51` | — |
+| DELETE | /shelves/{id} | deleteShelvesId | `backend/src/shelves/shelves.controller.ts:89` | — |
+| PATCH | /shelves/{id} | patchShelvesId | `backend/src/shelves/shelves.controller.ts:70` | — |
+| GET | /shelves/{id}/books | getShelvesIdBooks | `backend/src/api/api.controller.ts:22` | — |
+| POST | /shelves/{id}/books | postShelvesIdBooks | `backend/src/books/books.controller.ts:38` | — |
 <!-- sdlc:auto:end endpoints -->
 
 <!-- sdlc:auto:start drift -->
@@ -40,5 +40,5 @@
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `757d408`
+Generated from commit `5f9c6c8`
 <!-- sdlc:auto:end source -->

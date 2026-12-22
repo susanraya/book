@@ -3,6 +3,18 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 5f9c6c81ce72 — 2026-12-22
+
+**Commit:** `5f9c6c8`
+
+**Delivered:**
+- US-006: View my personal library of shelves
+- US-007: Create a shelf
+- US-008: Rename a shelf
+- US-009: Delete a shelf and its books
+- US-010: Blocked from exceeding shelf capacity
+- US-011: Add a book to a shelf
+
 ## 757d408ec83a — 2026-12-21
 
 **Commit:** `757d408`
