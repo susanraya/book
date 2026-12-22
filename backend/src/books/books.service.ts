@@ -16,7 +16,9 @@ import { BOOK_FIELDS_REQUIRED, SHELF_FULL, SHELF_NOT_FOUND } from "../errors";
 import { books, shelves } from "../schema";
 
 import { AddBookDto, BookDto } from "./dto/add-book.dto";
+import { maxBooksPerShelf } from "./shelf-capacity-config";
 
+/** The default shelf capacity, used when `MAX_BOOKS_PER_SHELF` is not set. */
 export const MAX_BOOKS_PER_SHELF = 50;
 
 @Injectable()
@@ -42,7 +44,7 @@ export class BooksService {
     }
 
     const existing = await database.select().from(books).where(eq(books.shelfId, shelfId));
-    if (existing.length >= MAX_BOOKS_PER_SHELF) {
+    if (existing.length >= maxBooksPerShelf()) {
       throw new ConflictException({
         code: SHELF_FULL.code,
         message: SHELF_FULL.message,

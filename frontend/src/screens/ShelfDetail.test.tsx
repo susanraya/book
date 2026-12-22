@@ -96,4 +96,19 @@ describe("ShelfDetail screen - add book", () => {
 
     expect(await rtlScreen.findByText("Title and author are both required.")).toBeInTheDocument();
   });
+
+  it("[AC-021] shows the shelf-full message when the add is blocked and does not add the book", async () => {
+    postMock.mockResolvedValueOnce(
+      apiError({ code: "SHELF_FULL", message: "This shelf is full." }, 409),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.type(rtlScreen.getByLabelText(/title/i), "Dune");
+    await user.type(rtlScreen.getByLabelText(/author/i), "Frank Herbert");
+    await user.click(rtlScreen.getByRole("button", { name: "Add to shelf" }));
+
+    expect(await rtlScreen.findByText("This shelf is full.")).toBeInTheDocument();
+    expect(rtlScreen.queryByText("Dune")).not.toBeInTheDocument();
+  });
 });
