@@ -10,6 +10,7 @@ import Screen from "./ShelfDetail";
 const postMock = vi.fn();
 const getMock = vi.fn();
 const patchMock = vi.fn();
+const deleteMock = vi.fn();
 const navigateMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
@@ -17,6 +18,7 @@ vi.mock("@/api/client", () => ({
     POST: (...args: unknown[]) => postMock(...args),
     GET: (...args: unknown[]) => getMock(...args),
     PATCH: (...args: unknown[]) => patchMock(...args),
+    DELETE: (...args: unknown[]) => deleteMock(...args),
   },
 }));
 
@@ -238,5 +240,59 @@ describe("ShelfDetail screen - toggle read status", () => {
 
     expect(await rtlScreen.findByText("This book does not exist.")).toBeInTheDocument();
     expect(rtlScreen.getByText("Not read")).toBeInTheDocument();
+  });
+});
+
+describe("ShelfDetail screen - delete a book", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    navigateMock.mockReset();
+    getMock.mockReset();
+    patchMock.mockReset();
+    deleteMock.mockReset();
+  });
+
+  it("[AC-029] removes the book from the shelf's list once the delete succeeds", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }]),
+    );
+    deleteMock.mockResolvedValueOnce(apiOk(undefined, 204));
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Dune")).toBeInTheDocument();
+
+    await user.click(rtlScreen.getByRole("button", { name: "Delete Dune" }));
+    await user.click(rtlScreen.getByRole("button", { name: "Delete book" }));
+
+    await waitFor(() => {
+      expect(deleteMock).toHaveBeenCalledWith("/books/{id}", {
+        params: { path: { id: "bk_1" } },
+      });
+    });
+
+    expect(rtlScreen.queryByText("Dune")).not.toBeInTheDocument();
+    expect(
+      await rtlScreen.findByText("“Dune” was deleted from Winter nonfiction."),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-029] keeps the book on the shelf and shows an error when the delete fails", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }]),
+    );
+    deleteMock.mockResolvedValueOnce(
+      apiError({ code: "BOOK_NOT_FOUND", message: "This book does not exist." }, 404),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Dune")).toBeInTheDocument();
+
+    await user.click(rtlScreen.getByRole("button", { name: "Delete Dune" }));
+    await user.click(rtlScreen.getByRole("button", { name: "Delete book" }));
+
+    expect(await rtlScreen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Dune")).toBeInTheDocument();
   });
 });

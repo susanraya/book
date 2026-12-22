@@ -187,9 +187,18 @@ export default function Screen() {
     if (key === "delete") setPending(book);
   };
 
-  const confirmDelete = () => {
-    patchShelf((s) => ({ ...s, books: s.books.filter((b) => b.id !== pending.id) }));
-    setNotice({ text: "“" + pending.title + "” was deleted from " + shelf.name + "." });
+  const confirmDelete = async () => {
+    const book = pending;
+    const { response } = await api.DELETE("/books/{id}", {
+      params: { path: { id: book.id } },
+    });
+    if (response.status !== 204) {
+      setNotice({ text: "Something went wrong. Try again." });
+      setPending(null);
+      return;
+    }
+    patchShelf((s) => ({ ...s, books: s.books.filter((b) => b.id !== book.id) }));
+    setNotice({ text: "“" + book.title + "” was deleted from " + shelf.name + "." });
     setPending(null);
   };
 

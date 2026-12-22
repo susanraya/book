@@ -130,4 +130,26 @@ export class BooksService {
 
     return { id: updated.id, title: updated.title, author: updated.author, read: updated.read };
   }
+
+  async delete(userId: string, bookId: string): Promise<void> {
+    const database = await db();
+
+    const [row] = await database
+      .select({
+        id: books.id,
+        shelfUserId: shelves.userId,
+      })
+      .from(books)
+      .innerJoin(shelves, eq(books.shelfId, shelves.id))
+      .where(eq(books.id, bookId));
+
+    if (!row || row.shelfUserId !== userId) {
+      throw new NotFoundException({
+        code: BOOK_NOT_FOUND.code,
+        message: BOOK_NOT_FOUND.message,
+      });
+    }
+
+    await database.delete(books).where(eq(books.id, bookId));
+  }
 }

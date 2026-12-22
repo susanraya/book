@@ -213,3 +213,47 @@ describe("BooksService.toggle", () => {
     expect(listed[0].read).toBe(false);
   });
 });
+
+describe("BooksService.delete", () => {
+  let service: BooksService;
+
+  beforeEach(() => {
+    service = new BooksService();
+  });
+
+  it("ac029 removes an owned book from its shelf's book list", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Dune", author: "Frank Herbert" });
+
+    await service.delete(userId, book.id);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed).toEqual([]);
+
+    const database = await db();
+    const rows = await database.select().from(books).where(eq(books.id, book.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("ac029 rejects deleting a book that does not exist", async () => {
+    const userId = await createUser();
+
+    await expect(service.delete(userId, randomUUID())).rejects.toThrow(NotFoundException);
+  });
+
+  it("ac029 rejects deleting a book owned by another user", async () => {
+    const ownerId = await createUser();
+    const otherUserId = await createUser();
+    const shelfId = await createShelf(ownerId, "Memoirs");
+    const book = await service.add(ownerId, shelfId, {
+      title: "Educated",
+      author: "Tara Westover",
+    });
+
+    await expect(service.delete(otherUserId, book.id)).rejects.toThrow(NotFoundException);
+
+    const listed = await service.list(ownerId, shelfId);
+    expect(listed).toHaveLength(1);
+  });
+});

@@ -552,7 +552,7 @@ describe("US-012 view a shelf's books newest-first", () => {
     const toggleResponse = await request(app.getHttpServer())
       .patch(`/books/${bookId}`)
       .set("Authorization", `Bearer ${tok}`)
-      .send({ read: true });
+      .send({ isRead: true });
 
     expect(toggleResponse.status).toBe(200);
     expect(toggleResponse.body).toHaveProperty("id", bookId);
@@ -606,7 +606,7 @@ describe("US-012 view a shelf's books newest-first", () => {
     const markReadResponse = await request(app.getHttpServer())
       .patch(`/books/${bookId}`)
       .set("Authorization", `Bearer ${tok}`)
-      .send({ read: true });
+      .send({ isRead: true });
 
     expect(markReadResponse.status).toBe(200);
     expect(markReadResponse.body).toHaveProperty("read", true);
@@ -614,7 +614,7 @@ describe("US-012 view a shelf's books newest-first", () => {
     const toggleResponse = await request(app.getHttpServer())
       .patch(`/books/${bookId}`)
       .set("Authorization", `Bearer ${tok}`)
-      .send({ read: false });
+      .send({ isRead: false });
 
     expect(toggleResponse.status).toBe(200);
     expect(toggleResponse.body).toHaveProperty("id", bookId);

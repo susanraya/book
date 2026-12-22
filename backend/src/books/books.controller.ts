@@ -1,12 +1,13 @@
 /**
  * Handlers for Books.
  */
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -80,5 +81,20 @@ export class BooksController {
     @Req() request: AuthenticatedRequest,
   ): Promise<BookDto> {
     return this.booksService.toggle(request.session!.userId, id, body);
+  }
+
+  /** Delete a book the user owns from its shelf. */
+  @ApiOperation({
+    operationId: "delete_books_id",
+    summary: "Delete a book the user owns from its shelf.",
+  })
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiNotFoundResponse({ type: ErrorDto })
+  @HttpCode(204)
+  @Delete("/books/:id")
+  deleteBooksId(@Param("id") id: string, @Req() request: AuthenticatedRequest): Promise<void> {
+    return this.booksService.delete(request.session!.userId, id);
   }
 }
