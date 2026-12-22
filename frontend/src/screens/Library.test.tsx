@@ -8,11 +8,13 @@ import { apiError, apiOk } from "@/api/test-responses";
 import Screen from "./Library";
 
 const postMock = vi.fn();
+const getMock = vi.fn();
 const clearSessionTokenMock = vi.fn();
 const navigateMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
+    GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
   },
 }));
@@ -36,6 +38,8 @@ function renderScreen() {
 describe("Library screen - sign out", () => {
   beforeEach(() => {
     postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([]));
     clearSessionTokenMock.mockReset();
     navigateMock.mockReset();
   });
@@ -75,6 +79,8 @@ describe("Library screen - sign out", () => {
 describe("Library screen - create shelf", () => {
   beforeEach(() => {
     postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([]));
     clearSessionTokenMock.mockReset();
     navigateMock.mockReset();
   });
@@ -145,5 +151,53 @@ describe("Library screen - create shelf", () => {
 
     expect(await rtlScreen.findByRole("alert")).toBeInTheDocument();
     expect(postMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Library screen - load shelves", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  it("[AC-011] shows only the signed-in user's own shelves and lets one be selected", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([
+        { id: "shl_1", name: "Winter nonfiction" },
+        { id: "shl_2", name: "Poetry" },
+      ]),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Winter nonfiction")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Poetry")).toBeInTheDocument();
+    expect(getMock).toHaveBeenCalledWith("/shelves");
+
+    await user.click(rtlScreen.getByText("Winter nonfiction"));
+
+    expect(navigateMock).toHaveBeenCalledWith("shelf-detail");
+  });
+
+  it("[AC-012] invites the user to create their first shelf when they have none", async () => {
+    getMock.mockResolvedValueOnce(apiOk([]));
+    renderScreen();
+
+    expect(
+      await rtlScreen.findByText(
+        "No shelves yet. Create your first one, then start adding books to it.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-011] shows a message with a way to retry when the shelves fail to load", async () => {
+    getMock.mockResolvedValueOnce(
+      apiError({ code: "SERVER_ERROR", message: "Something went wrong." }, 500),
+    );
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Your shelves did not load. Try again.")).toBeInTheDocument();
   });
 });

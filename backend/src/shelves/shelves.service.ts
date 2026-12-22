@@ -16,6 +16,17 @@ const MAX_NAME_LENGTH = 100;
 
 @Injectable()
 export class ShelvesService {
+  async list(userId: string): Promise<ShelfDto[]> {
+    const database = await db();
+    const rows = await database
+      .select({ id: shelves.id, name: shelves.name, createdAt: shelves.createdAt })
+      .from(shelves)
+      .where(eq(shelves.userId, userId))
+      .orderBy(shelves.createdAt);
+
+    return rows.map((row) => ({ id: row.id, name: row.name }));
+  }
+
   async create(userId: string, body: CreateShelfDto): Promise<ShelfDto> {
     const name = body?.name;
     if (!name || name.length === 0) {

@@ -139,86 +139,6 @@
         ]
       }
     },
-    "/shelves": {
-      "get": {
-        "operationId": "get_shelves",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "List the signed-in user's own shelves for the personal library view.",
-        "tags": [
-          "Api"
-        ]
-      },
-      "post": {
-        "operationId": "post_shelves",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateShelfDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ShelfDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a shelf with a name of 1-100 characters, unique for this user.",
-        "tags": [
-          "Shelves"
-        ]
-      }
-    },
     "/shelves/{id}": {
       "patch": {
         "operationId": "patch_shelves_id",
@@ -373,6 +293,111 @@
           "Api"
         ]
       }
+    },
+    "/shelves": {
+      "get": {
+        "operationId": "get_shelves",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShelfDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed-in user's own shelves for the personal library view.",
+        "tags": [
+          "Shelves"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShelfDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a shelf with a name of 1-100 characters, unique for this user.",
+        "tags": [
+          "Shelves"
+        ]
+      }
     }
   },
   "info": {
@@ -470,19 +495,6 @@
           "sessionToken"
         ]
       },
-      "CreateShelfDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "The shelf's name, 1 to 100 characters, unique among this user's shelves.",
-            "example": "Mystery"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "ShelfDto": {
         "type": "object",
         "properties": {
@@ -497,6 +509,19 @@
         },
         "required": [
           "id",
+          "name"
+        ]
+      },
+      "CreateShelfDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The shelf's name, 1 to 100 characters, unique among this user's shelves.",
+            "example": "Mystery"
+          }
+        },
+        "required": [
           "name"
         ]
       },

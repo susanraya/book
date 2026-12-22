@@ -19,6 +19,34 @@ async function createUser(): Promise<string> {
   return id;
 }
 
+describe("ShelvesService.list", () => {
+  let service: ShelvesService;
+
+  beforeEach(() => {
+    service = new ShelvesService();
+  });
+
+  it("ac011 lists only the signed-in user's own shelves", async () => {
+    const userA = await createUser();
+    const userB = await createUser();
+    await service.create(userA, { name: "Fiction" });
+    await service.create(userB, { name: "Nonfiction" });
+
+    const result = await service.list(userA);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Fiction");
+  });
+
+  it("ac012 returns an empty list for a user with no shelves", async () => {
+    const userId = await createUser();
+
+    const result = await service.list(userId);
+
+    expect(result).toEqual([]);
+  });
+});
+
 describe("ShelvesService.create", () => {
   let service: ShelvesService;
 

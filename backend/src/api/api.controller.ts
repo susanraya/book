@@ -13,16 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** List the signed-in user's own shelves for the personal library view. */
-  @ApiOperation({
-    operationId: "get_shelves",
-    summary: "List the signed-in user's own shelves for the personal library view.",
-  })
-  @Get("/shelves")
-  getShelves(): Record<string, string> {
-    return notImplemented("GET /shelves");
-  }
-
   /** Rename a shelf the user owns under the same length and uniqueness rules. */
   @ApiOperation({
     operationId: "patch_shelves_id",
