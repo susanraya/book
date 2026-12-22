@@ -1,12 +1,13 @@
 /**
  * Handlers for Shelves.
  */
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -73,5 +74,20 @@ export class ShelvesController {
     @Req() request: AuthenticatedRequest,
   ): Promise<ShelfDto> {
     return this.shelvesService.rename(request.session!.userId, id, body);
+  }
+
+  /** Delete a shelf the user owns and all books on it. */
+  @ApiOperation({
+    operationId: "delete_shelves_id",
+    summary: "Delete a shelf the user owns and all books on it.",
+  })
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiNotFoundResponse({ type: ErrorDto })
+  @HttpCode(204)
+  @Delete("/shelves/:id")
+  deleteShelvesId(@Param("id") id: string, @Req() request: AuthenticatedRequest): Promise<void> {
+    return this.shelvesService.remove(request.session!.userId, id);
   }
 }

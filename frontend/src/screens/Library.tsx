@@ -30,6 +30,7 @@ export default function Screen() {
   const [panel, setPanel] = React.useState(null); // {mode:'create'} | {mode:'rename', id}
   const [confirmShelf, setConfirmShelf] = React.useState(null);
   const [formError, setFormError] = React.useState(null);
+  const [deleteError, setDeleteError] = React.useState(null);
   const [toast, setToast] = React.useState(null);
   const [conn, setConn] = React.useState("stale"); // stale | loading | ready
 
@@ -151,15 +152,25 @@ export default function Screen() {
     }
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     const s = confirmShelf;
-    setShelves(shelves.filter((x) => x.id !== s.id));
-    setConfirmShelf(null);
-    setToast(
-      s.books === 0
-        ? '"' + s.name + '" deleted.'
-        : '"' + s.name + '" and its ' + s.books + " books were deleted.",
-    );
+    setDeleteError(null);
+    try {
+      const { response } = await api.DELETE("/shelves/{id}", { params: { path: { id: s.id } } });
+      if (response.status === 204) {
+        setShelves((prev) => prev.filter((x) => x.id !== s.id));
+        setConfirmShelf(null);
+        setToast(
+          s.books === 0
+            ? '"' + s.name + '" deleted.'
+            : '"' + s.name + '" and its ' + s.books + " books were deleted.",
+        );
+        return;
+      }
+      setDeleteError("Something went wrong. Try again.");
+    } catch {
+      setDeleteError("Something went wrong. Try again.");
+    }
   }
 
   async function handleSignOut() {
@@ -425,6 +436,16 @@ export default function Screen() {
                   confirmShelf.books +
                   " books on this shelf are deleted with it. This cannot be undone."}
             </p>
+            {deleteError && (
+              <p
+                role="alert"
+                className="mt-[12px] flex items-start gap-[7px] px-[16px] py-[12px]"
+                style={{ fontSize: 15, borderRadius: 50, border: "1px solid " + fg, color: fg }}
+              >
+                <AlertCircle className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{deleteError}</span>
+              </p>
+            )}
             <div className="mt-[16px] flex flex-wrap gap-[12px]">
               <Button
                 type="button"
@@ -499,6 +520,7 @@ export default function Screen() {
                   setPanel({ mode: "rename", id: item.id });
                 } else {
                   setPanel(null);
+                  setDeleteError(null);
                   setConfirmShelf(shelf);
                 }
               }}

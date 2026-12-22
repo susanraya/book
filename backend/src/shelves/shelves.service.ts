@@ -18,7 +18,7 @@ import {
   SHELF_NAME_TOO_LONG,
   SHELF_NOT_FOUND,
 } from "../errors";
-import { shelves } from "../schema";
+import { books, shelves } from "../schema";
 
 import { CreateShelfDto, ShelfDto } from "./dto/create-shelf.dto";
 
@@ -117,5 +117,22 @@ export class ShelvesService {
       .returning({ id: shelves.id, name: shelves.name });
 
     return { id: updated.id, name: updated.name };
+  }
+
+  async remove(userId: string, shelfId: string): Promise<void> {
+    const database = await db();
+    const [existingShelf] = await database
+      .select()
+      .from(shelves)
+      .where(and(eq(shelves.id, shelfId), eq(shelves.userId, userId)));
+    if (!existingShelf) {
+      throw new NotFoundException({
+        code: SHELF_NOT_FOUND.code,
+        message: SHELF_NOT_FOUND.message,
+      });
+    }
+
+    await database.delete(books).where(eq(books.shelfId, shelfId));
+    await database.delete(shelves).where(eq(shelves.id, shelfId));
   }
 }

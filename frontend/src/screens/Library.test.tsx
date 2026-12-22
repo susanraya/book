@@ -10,6 +10,7 @@ import Screen from "./Library";
 const postMock = vi.fn();
 const getMock = vi.fn();
 const patchMock = vi.fn();
+const deleteMock = vi.fn();
 const clearSessionTokenMock = vi.fn();
 const navigateMock = vi.fn();
 
@@ -18,6 +19,7 @@ vi.mock("@/api/client", () => ({
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
     PATCH: (...args: unknown[]) => patchMock(...args),
+    DELETE: (...args: unknown[]) => deleteMock(...args),
   },
 }));
 
@@ -307,5 +309,74 @@ describe("Library screen - load shelves", () => {
     renderScreen();
 
     expect(await rtlScreen.findByText("Your shelves did not load. Try again.")).toBeInTheDocument();
+  });
+});
+
+describe("Library screen - delete shelf", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    deleteMock.mockReset();
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  it("[AC-019] deletes the shelf and its books from the library", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    deleteMock.mockResolvedValueOnce(apiOk(undefined, 204));
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await user.click(rtlScreen.getByRole("button", { name: "Delete Poetry" }));
+    await user.click(rtlScreen.getByRole("button", { name: "Delete shelf and its books" }));
+
+    await waitFor(() => {
+      expect(deleteMock).toHaveBeenCalledWith("/shelves/{id}", {
+        params: { path: { id: "shl_1" } },
+      });
+    });
+    expect(await rtlScreen.findByText('"Poetry" deleted.')).toBeInTheDocument();
+    expect(rtlScreen.queryByText("Poetry")).not.toBeInTheDocument();
+  });
+
+  it("[AC-020] no longer shows the deleted shelf after the library is viewed again", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    deleteMock.mockResolvedValueOnce(apiOk(undefined, 204));
+    getMock.mockResolvedValueOnce(apiOk([]));
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await user.click(rtlScreen.getByRole("button", { name: "Delete Poetry" }));
+    await user.click(rtlScreen.getByRole("button", { name: "Delete shelf and its books" }));
+
+    await waitFor(() => {
+      expect(deleteMock).toHaveBeenCalled();
+    });
+
+    renderScreen();
+
+    expect(
+      await rtlScreen.findByText(
+        "No shelves yet. Create your first one, then start adding books to it.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-019] shows an error and keeps the shelf when deletion fails", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    deleteMock.mockResolvedValueOnce(
+      apiError({ code: "SERVER_ERROR", message: "Something went wrong." }, 500),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await user.click(rtlScreen.getByRole("button", { name: "Delete Poetry" }));
+    await user.click(rtlScreen.getByRole("button", { name: "Delete shelf and its books" }));
+
+    expect(await rtlScreen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Poetry")).toBeInTheDocument();
   });
 });

@@ -13,17 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** Delete a shelf the user owns and all books on it. */
-  @ApiOperation({
-    operationId: "delete_shelves_id",
-    summary: "Delete a shelf the user owns and all books on it.",
-  })
-  @HttpCode(204)
-  @Delete("/shelves/:id")
-  deleteShelvesId(): Record<string, string> {
-    return notImplemented("DELETE /shelves/:id");
-  }
-
   /** List a shelf's books newest-first with title, author and read status; empty list when none. */
   @ApiOperation({
     operationId: "get_shelves_id_books",
