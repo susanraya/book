@@ -1,12 +1,13 @@
 /**
  * Handlers for Shelves.
  */
-import { Body, Controller, Get, HttpCode, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiUnauthorizedResponse,
@@ -52,5 +53,25 @@ export class ShelvesController {
     @Req() request: AuthenticatedRequest,
   ): Promise<ShelfDto> {
     return this.shelvesService.create(request.session!.userId, body);
+  }
+
+  /** Rename a shelf the user owns under the same length and uniqueness rules. */
+  @ApiOperation({
+    operationId: "patch_shelves_id",
+    summary: "Rename a shelf the user owns under the same length and uniqueness rules.",
+  })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: ShelfDto })
+  @ApiBadRequestResponse({ type: ErrorDto })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiNotFoundResponse({ type: ErrorDto })
+  @ApiConflictResponse({ type: ErrorDto })
+  @Patch("/shelves/:id")
+  patchShelvesId(
+    @Param("id") id: string,
+    @Body() body: CreateShelfDto,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<ShelfDto> {
+    return this.shelvesService.rename(request.session!.userId, id, body);
   }
 }

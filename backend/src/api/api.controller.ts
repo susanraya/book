@@ -13,16 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** Rename a shelf the user owns under the same length and uniqueness rules. */
-  @ApiOperation({
-    operationId: "patch_shelves_id",
-    summary: "Rename a shelf the user owns under the same length and uniqueness rules.",
-  })
-  @Patch("/shelves/:id")
-  patchShelvesId(): Record<string, string> {
-    return notImplemented("PATCH /shelves/:id");
-  }
-
   /** Delete a shelf the user owns and all books on it. */
   @ApiOperation({
     operationId: "delete_shelves_id",

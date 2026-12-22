@@ -3,11 +3,21 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { BadRequestException, ConflictException, Injectable } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { and, eq, ne } from "drizzle-orm";
 
 import { db } from "../db";
-import { SHELF_NAME_REQUIRED, SHELF_NAME_TAKEN, SHELF_NAME_TOO_LONG } from "../errors";
+import {
+  SHELF_NAME_REQUIRED,
+  SHELF_NAME_TAKEN,
+  SHELF_NAME_TOO_LONG,
+  SHELF_NOT_FOUND,
+} from "../errors";
 import { shelves } from "../schema";
 
 import { CreateShelfDto, ShelfDto } from "./dto/create-shelf.dto";
@@ -60,5 +70,52 @@ export class ShelvesService {
       .returning({ id: shelves.id, name: shelves.name });
 
     return { id: created.id, name: created.name };
+  }
+
+  async rename(userId: string, shelfId: string, body: CreateShelfDto): Promise<ShelfDto> {
+    const name = body?.name;
+    if (!name || name.length === 0) {
+      throw new BadRequestException({
+        code: SHELF_NAME_REQUIRED.code,
+        message: SHELF_NAME_REQUIRED.message,
+      });
+    }
+    if (name.length > MAX_NAME_LENGTH) {
+      throw new BadRequestException({
+        code: SHELF_NAME_TOO_LONG.code,
+        message: SHELF_NAME_TOO_LONG.message,
+      });
+    }
+
+    const database = await db();
+    const [existingShelf] = await database
+      .select()
+      .from(shelves)
+      .where(and(eq(shelves.id, shelfId), eq(shelves.userId, userId)));
+    if (!existingShelf) {
+      throw new NotFoundException({
+        code: SHELF_NOT_FOUND.code,
+        message: SHELF_NOT_FOUND.message,
+      });
+    }
+
+    const conflicting = await database
+      .select()
+      .from(shelves)
+      .where(and(eq(shelves.userId, userId), eq(shelves.name, name), ne(shelves.id, shelfId)));
+    if (conflicting.length > 0) {
+      throw new ConflictException({
+        code: SHELF_NAME_TAKEN.code,
+        message: SHELF_NAME_TAKEN.message,
+      });
+    }
+
+    const [updated] = await database
+      .update(shelves)
+      .set({ name })
+      .where(eq(shelves.id, shelfId))
+      .returning({ id: shelves.id, name: shelves.name });
+
+    return { id: updated.id, name: updated.name };
   }
 }

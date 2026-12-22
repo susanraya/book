@@ -9,6 +9,7 @@ import Screen from "./Library";
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const patchMock = vi.fn();
 const clearSessionTokenMock = vi.fn();
 const navigateMock = vi.fn();
 
@@ -16,6 +17,7 @@ vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
+    PATCH: (...args: unknown[]) => patchMock(...args),
   },
 }));
 
@@ -151,6 +153,112 @@ describe("Library screen - create shelf", () => {
 
     expect(await rtlScreen.findByRole("alert")).toBeInTheDocument();
     expect(postMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Library screen - rename shelf", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    patchMock.mockReset();
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  async function openRenamePanel(user: ReturnType<typeof userEvent.setup>, shelfName: string) {
+    await user.click(rtlScreen.getByRole("button", { name: "Rename " + shelfName }));
+  }
+
+  it("[AC-016] renames the shelf and shows the success message", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    patchMock.mockResolvedValueOnce(apiOk({ id: "shl_1", name: "Winter poetry" }));
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await openRenamePanel(user, "Poetry");
+
+    const nameField = rtlScreen.getByLabelText(/shelf name/i);
+    await user.clear(nameField);
+    await user.type(nameField, "Winter poetry");
+    await user.click(rtlScreen.getByRole("button", { name: "Save name" }));
+
+    await waitFor(() => {
+      expect(patchMock).toHaveBeenCalledWith("/shelves/{id}", {
+        params: { path: { id: "shl_1" } },
+        body: { name: "Winter poetry" },
+      });
+    });
+    expect(await rtlScreen.findByText("Shelf renamed to Winter poetry.")).toBeInTheDocument();
+  });
+
+  it("[AC-017] tells the user the name is taken when the rename is rejected as a duplicate", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([
+        { id: "shl_1", name: "Poetry" },
+        { id: "shl_2", name: "Fiction" },
+      ]),
+    );
+    patchMock.mockResolvedValueOnce(
+      apiError(
+        { code: "SHELF_NAME_TAKEN", message: "You already have a shelf with this name." },
+        409,
+      ),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await openRenamePanel(user, "Poetry");
+
+    const nameField = rtlScreen.getByLabelText(/shelf name/i);
+    await user.clear(nameField);
+    await user.type(nameField, "Fiction");
+    await user.click(rtlScreen.getByRole("button", { name: "Save name" }));
+
+    expect(
+      await rtlScreen.findByText("You already have a shelf with this name."),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-018] tells the user the name must be at most 100 characters when it is too long", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    patchMock.mockResolvedValueOnce(
+      apiError(
+        { code: "SHELF_NAME_TOO_LONG", message: "A shelf name must be at most 100 characters." },
+        400,
+      ),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await openRenamePanel(user, "Poetry");
+
+    const nameField = rtlScreen.getByLabelText(/shelf name/i);
+    await user.clear(nameField);
+    await user.type(nameField, "a".repeat(101));
+    await user.click(rtlScreen.getByRole("button", { name: "Save name" }));
+
+    expect(
+      await rtlScreen.findByText("A shelf name must be at most 100 characters."),
+    ).toBeInTheDocument();
+  });
+
+  it("[AC-018] blocks submission of an empty name without calling the API", async () => {
+    getMock.mockResolvedValueOnce(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    await openRenamePanel(user, "Poetry");
+
+    const nameField = rtlScreen.getByLabelText(/shelf name/i);
+    await user.clear(nameField);
+    await user.click(rtlScreen.getByRole("button", { name: "Save name" }));
+
+    expect(await rtlScreen.findByRole("alert")).toBeInTheDocument();
+    expect(patchMock).not.toHaveBeenCalled();
   });
 });
 

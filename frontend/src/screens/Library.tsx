@@ -129,17 +129,26 @@ export default function Screen() {
     }
   }
 
-  function handleRename(values) {
-    const problem = validate(values.name, panel.id);
-    if (problem) {
-      setFormError(problem);
-      return;
-    }
-    const name = values.name.trim();
-    setShelves(shelves.map((s) => (s.id === panel.id ? { ...s, name } : s)));
+  async function handleRename(values) {
+    const name = (values.name || "").trim();
     setFormError(null);
-    setPanel(null);
-    setToast("Shelf renamed to " + name + ".");
+    const shelfId = panel.id;
+    try {
+      const { response, data, error } = await api.PATCH("/shelves/{id}", {
+        params: { path: { id: shelfId } },
+        body: { name },
+      });
+      if (response.status === 200 && data) {
+        setShelves((prev) => prev.map((s) => (s.id === shelfId ? { ...s, name: data.name } : s)));
+        setFormError(null);
+        setPanel(null);
+        setToast("Shelf renamed to " + data.name + ".");
+        return;
+      }
+      setFormError(error?.message || "Something went wrong. Try again.");
+    } catch {
+      setFormError("Something went wrong. Try again.");
+    }
   }
 
   function handleDelete() {
