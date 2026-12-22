@@ -263,15 +263,86 @@
       },
       "post": {
         "operationId": "post_shelves_id_books",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBookDto"
+              }
+            }
           }
         },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Add a book with required title and author; starts not-read. Blocked when the shelf is full.",
         "tags": [
-          "Api"
+          "Books"
         ]
       }
     },
@@ -427,6 +498,52 @@
         "required": [
           "id",
           "name"
+        ]
+      },
+      "AddBookDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The book's title, required.",
+            "example": "Dune"
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author, required.",
+            "example": "Frank Herbert"
+          }
+        },
+        "required": [
+          "title",
+          "author"
+        ]
+      },
+      "BookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the book."
+          },
+          "title": {
+            "type": "string",
+            "description": "The book's title."
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author."
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the book has been marked read. Starts false."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "read"
         ]
       }
     }

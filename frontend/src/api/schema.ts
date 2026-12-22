@@ -203,6 +203,28 @@ export interface components {
             /** @description The shelf's name. */
             name: string;
         };
+        AddBookDto: {
+            /**
+             * @description The book's title, required.
+             * @example Dune
+             */
+            title: string;
+            /**
+             * @description The book's author, required.
+             * @example Frank Herbert
+             */
+            author: string;
+        };
+        BookDto: {
+            /** @description The id of the book. */
+            id: string;
+            /** @description The book's title. */
+            title: string;
+            /** @description The book's author. */
+            author: string;
+            /** @description Whether the book has been marked read. Starts false. */
+            read: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -444,16 +466,56 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddBookDto"];
+            };
+        };
         responses: {
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BookDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

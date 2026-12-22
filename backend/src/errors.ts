@@ -59,3 +59,21 @@ export const SHELF_NAME_TAKEN = {
   code: "SHELF_NAME_TAKEN",
   message: "You already have a shelf with this name.",
 };
+
+export const SHELF_NOT_FOUND = {
+  status: 404,
+  code: "SHELF_NOT_FOUND",
+  message: "This shelf does not exist.",
+};
+
+export const SHELF_FULL = {
+  status: 409,
+  code: "SHELF_FULL",
+  message: "This shelf is full.",
+};
+
+export const BOOK_FIELDS_REQUIRED = {
+  status: 400,
+  code: "BOOK_FIELDS_REQUIRED",
+  message: "Title and author are both required.",
+};

@@ -6,7 +6,7 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Controller, Delete, Get, HttpCode, Patch, Post } from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, Patch } from "@nestjs/common";
 import { ApiOperation } from "@nestjs/swagger";
 
 import { notImplemented } from "../stubs";
@@ -53,17 +53,6 @@ export class ApiController {
   @Get("/shelves/:id/books")
   getShelvesIdBooks(): Record<string, string> {
     return notImplemented("GET /shelves/:id/books");
-  }
-
-  /** Add a book with required title and author; starts not-read. Blocked when the shelf is full. */
-  @ApiOperation({
-    operationId: "post_shelves_id_books",
-    summary:
-      "Add a book with required title and author; starts not-read. Blocked when the shelf is full.",
-  })
-  @Post("/shelves/:id/books")
-  postShelvesIdBooks(): Record<string, string> {
-    return notImplemented("POST /shelves/:id/books");
   }
 
   /** Toggle a book the user owns between read and not-read. */

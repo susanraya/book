@@ -1,0 +1,64 @@
+/**
+ * Logic for Books.
+ */
+import { randomUUID } from "node:crypto";
+
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { eq } from "drizzle-orm";
+
+import { db } from "../db";
+import { BOOK_FIELDS_REQUIRED, SHELF_FULL, SHELF_NOT_FOUND } from "../errors";
+import { books, shelves } from "../schema";
+
+import { AddBookDto, BookDto } from "./dto/add-book.dto";
+
+export const MAX_BOOKS_PER_SHELF = 50;
+
+@Injectable()
+export class BooksService {
+  async add(userId: string, shelfId: string, body: AddBookDto): Promise<BookDto> {
+    const database = await db();
+
+    const [shelf] = await database.select().from(shelves).where(eq(shelves.id, shelfId));
+    if (!shelf || shelf.userId !== userId) {
+      throw new NotFoundException({
+        code: SHELF_NOT_FOUND.code,
+        message: SHELF_NOT_FOUND.message,
+      });
+    }
+
+    const title = body?.title;
+    const author = body?.author;
+    if (!title || title.length === 0 || !author || author.length === 0) {
+      throw new BadRequestException({
+        code: BOOK_FIELDS_REQUIRED.code,
+        message: BOOK_FIELDS_REQUIRED.message,
+      });
+    }
+
+    const existing = await database.select().from(books).where(eq(books.shelfId, shelfId));
+    if (existing.length >= MAX_BOOKS_PER_SHELF) {
+      throw new ConflictException({
+        code: SHELF_FULL.code,
+        message: SHELF_FULL.message,
+      });
+    }
+
+    const [created] = await database
+      .insert(books)
+      .values({ id: randomUUID(), shelfId, title, author, read: false, createdAt: new Date() })
+      .returning({
+        id: books.id,
+        title: books.title,
+        author: books.author,
+        read: books.read,
+      });
+
+    return { id: created.id, title: created.title, author: created.author, read: created.read };
+  }
+}

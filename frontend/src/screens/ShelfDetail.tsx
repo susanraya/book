@@ -7,6 +7,7 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataForm, DataList } from "@/blocks";
+import { api } from "@/api/client";
 
 const { Button, Label, Select, Tabs, Empty } = UI;
 
@@ -163,6 +164,7 @@ export default function Screen() {
   const [synced, setSynced] = React.useState("09:12");
   const [formOpen, setFormOpen] = React.useState(true);
   const [notice, setNotice] = React.useState(null);
+  const [formError, setFormError] = React.useState(null);
   const [pending, setPending] = React.useState(null);
   const confirmRef = React.useRef(null);
 
@@ -234,20 +236,29 @@ export default function Screen() {
         ? "Nothing marked read on this shelf yet."
         : "Everything on this shelf is already marked read.";
 
-  const addBook = (values) => {
+  const addBook = async (values) => {
     const title = (values.title || "").trim();
     const author = (values.author || "").trim();
     if (!title || !author || isFull) return;
-    const book = {
-      id: "bk_" + Math.random().toString(36).slice(2, 7),
-      title,
-      author,
-      is_read: false,
-      created_at: new Date().toISOString(),
-    };
-    patchShelf((s) => ({ ...s, books: [book, ...s.books] }));
-    setTab("all");
-    setNotice({ text: "“" + title + "” is now at the top of " + shelf.name + "." });
+    setFormError(null);
+    const { data, error, response } = await api.POST("/shelves/{id}/books", {
+      params: { path: { id: shelfId } },
+      body: { title, author },
+    });
+    if (response.status === 201 && data) {
+      const book = {
+        id: data.id,
+        title: data.title,
+        author: data.author,
+        is_read: data.read,
+        created_at: new Date().toISOString(),
+      };
+      patchShelf((s) => ({ ...s, books: [book, ...s.books] }));
+      setTab("all");
+      setNotice({ text: "“" + data.title + "” is now at the top of " + shelf.name + "." });
+      return;
+    }
+    setFormError(error?.message || "Something went wrong. Try again.");
   };
 
   const onAction = (key, item) => {
@@ -473,13 +484,23 @@ export default function Screen() {
             <p className="mb-4 text-[15px]" style={{ color: brand.neutralColor }}>
               Title and author are both required. New books start as not read.
             </p>
+            {formError ? (
+              <p
+                role="alert"
+                className="mb-4 flex items-start gap-2 text-[15px]"
+                style={{ color: brand.neutralColor }}
+              >
+                <AlertCircle size={16} aria-hidden="true" className="mt-[3px] shrink-0" />
+                <span>{formError}</span>
+              </p>
+            ) : null}
             <DataForm
               fields={[
                 { key: "title", label: "Title", required: true, placeholder: "The Wager" },
                 { key: "author", label: "Author", required: true, placeholder: "David Grann" },
               ]}
               submitLabel="Add to shelf"
-              successMessage="Added. It is at the top of the shelf."
+              successMessage=""
               onSubmit={addBook}
             />
           </div>
