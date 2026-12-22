@@ -26,6 +26,55 @@ async function createShelf(userId: string, name = "Classics"): Promise<string> {
   return id;
 }
 
+describe("BooksService.list", () => {
+  let service: BooksService;
+
+  beforeEach(() => {
+    service = new BooksService();
+  });
+
+  it("ac025 lists a shelf's books newest-first with title, author and read status", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+
+    await service.add(userId, shelfId, { title: "The Hobbit", author: "J.R.R. Tolkien" });
+    await service.add(userId, shelfId, { title: "Dune", author: "Frank Herbert" });
+    await service.add(userId, shelfId, { title: "Educated", author: "Tara Westover" });
+
+    const result = await service.list(userId, shelfId);
+
+    expect(result.map((book) => book.title)).toEqual(["Educated", "Dune", "The Hobbit"]);
+    for (const book of result) {
+      expect(book).toHaveProperty("id");
+      expect(book).toHaveProperty("author");
+      expect(book.read).toBe(false);
+    }
+  });
+
+  it("ac026 returns an empty list for a shelf with no books", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+
+    const result = await service.list(userId, shelfId);
+
+    expect(result).toEqual([]);
+  });
+
+  it("ac025 rejects listing a shelf that does not exist", async () => {
+    const userId = await createUser();
+
+    await expect(service.list(userId, randomUUID())).rejects.toThrow(NotFoundException);
+  });
+
+  it("ac025 rejects listing a shelf owned by another user", async () => {
+    const ownerId = await createUser();
+    const otherUserId = await createUser();
+    const shelfId = await createShelf(ownerId, "Private Picks");
+
+    await expect(service.list(otherUserId, shelfId)).rejects.toThrow(NotFoundException);
+  });
+});
+
 describe("BooksService.add", () => {
   let service: BooksService;
 
@@ -100,5 +149,111 @@ describe("BooksService.add", () => {
     await expect(service.add(userId, shelfId, { title: "Dune", author: "" })).rejects.toThrow(
       BadRequestException,
     );
+  });
+});
+
+describe("BooksService.toggle", () => {
+  let service: BooksService;
+
+  beforeEach(() => {
+    service = new BooksService();
+  });
+
+  it("ac027 marks a not-read book as read", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Wild", author: "Cheryl Strayed" });
+    expect(book.read).toBe(false);
+
+    const result = await service.toggle(userId, book.id, { isRead: true });
+
+    expect(result.read).toBe(true);
+    expect(result.id).toBe(book.id);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed[0].read).toBe(true);
+  });
+
+  it("ac028 marks a read book as not-read", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Educated", author: "Tara Westover" });
+    await service.toggle(userId, book.id, { isRead: true });
+
+    const result = await service.toggle(userId, book.id, { isRead: false });
+
+    expect(result.read).toBe(false);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed[0].read).toBe(false);
+  });
+
+  it("ac027 rejects toggling a book that does not exist", async () => {
+    const userId = await createUser();
+
+    await expect(service.toggle(userId, randomUUID(), { isRead: true })).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+
+  it("ac028 rejects toggling a book owned by another user", async () => {
+    const ownerId = await createUser();
+    const otherUserId = await createUser();
+    const shelfId = await createShelf(ownerId, "Memoirs");
+    const book = await service.add(ownerId, shelfId, {
+      title: "Educated",
+      author: "Tara Westover",
+    });
+
+    await expect(service.toggle(otherUserId, book.id, { isRead: false })).rejects.toThrow(
+      NotFoundException,
+    );
+
+    const listed = await service.list(ownerId, shelfId);
+    expect(listed[0].read).toBe(false);
+  });
+});
+
+describe("BooksService.delete", () => {
+  let service: BooksService;
+
+  beforeEach(() => {
+    service = new BooksService();
+  });
+
+  it("ac029 removes an owned book from its shelf's book list", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Dune", author: "Frank Herbert" });
+
+    await service.delete(userId, book.id);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed).toEqual([]);
+
+    const database = await db();
+    const rows = await database.select().from(books).where(eq(books.id, book.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("ac029 rejects deleting a book that does not exist", async () => {
+    const userId = await createUser();
+
+    await expect(service.delete(userId, randomUUID())).rejects.toThrow(NotFoundException);
+  });
+
+  it("ac029 rejects deleting a book owned by another user", async () => {
+    const ownerId = await createUser();
+    const otherUserId = await createUser();
+    const shelfId = await createShelf(ownerId, "Memoirs");
+    const book = await service.add(ownerId, shelfId, {
+      title: "Educated",
+      author: "Tara Westover",
+    });
+
+    await expect(service.delete(otherUserId, book.id)).rejects.toThrow(NotFoundException);
+
+    const listed = await service.list(ownerId, shelfId);
+    expect(listed).toHaveLength(1);
   });
 });

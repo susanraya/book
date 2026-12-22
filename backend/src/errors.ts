@@ -77,3 +77,9 @@ export const BOOK_FIELDS_REQUIRED = {
   code: "BOOK_FIELDS_REQUIRED",
   message: "Title and author are both required.",
 };
+
+export const BOOK_NOT_FOUND = {
+  status: 404,
+  code: "BOOK_NOT_FOUND",
+  message: "This book does not exist.",
+};
