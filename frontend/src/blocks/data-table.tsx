@@ -160,72 +160,80 @@ export function DataTable(props: DataTableProps) {
   } else {
     body = (
       <>
-        <table data-slot="table" className={cls("table")}>
-          <thead data-slot="head" className={cls("head")}>
-            <tr>
-              {selectable ? (
-                <th data-slot="headCell" className={cls("headCell")}>
-                  <span className="sr-only">Select</span>
-                </th>
-              ) : null}
-              {table.getHeaderGroups()[0].headers.map((h) => {
-                const dir = h.column.getIsSorted();
-                const label = text(h.column.columnDef.header);
-                return (
-                  <th
-                    key={h.id}
-                    data-slot="headCell"
-                    className={cls("headCell")}
-                    aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
-                  >
-                    <button
-                      type="button"
-                      aria-label={"Sort by " + label}
-                      onClick={h.column.getToggleSortingHandler()}
-                    >
-                      {label}
-                      {dir === "asc" ? " ▲" : dir === "desc" ? " ▼" : ""}
-                    </button>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((r) => (
-              <tr
-                key={r.id}
-                data-slot="row"
-                className={cls("row")}
-                tabIndex={onRowClick ? 0 : undefined}
-                onClick={onRowClick ? () => onRowClick(r.original) : undefined}
-                onKeyDown={
-                  onRowClick
-                    ? (e) => {
-                        if (e.key === "Enter") onRowClick(r.original);
-                      }
-                    : undefined
-                }
-              >
+        <div className="w-full overflow-x-auto">
+          <table data-slot="table" className={cls("table")}>
+            <thead data-slot="head" className={cls("head")}>
+              <tr>
                 {selectable ? (
-                  <td data-slot="cell" className={cls("cell")} onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      aria-label={"Select " + r.id}
-                      checked={r.getIsSelected()}
-                      onChange={r.getToggleSelectedHandler()}
-                    />
-                  </td>
+                  <th data-slot="headCell" className={cls("headCell")}>
+                    <span className="sr-only">Select</span>
+                  </th>
                 ) : null}
-                {r.getVisibleCells().map((c) => (
-                  <td key={c.id} data-slot="cell" className={cls("cell")}>
-                    {text(c.getValue())}
-                  </td>
-                ))}
+                {table.getHeaderGroups()[0].headers.map((h) => {
+                  const dir = h.column.getIsSorted();
+                  const label = text(h.column.columnDef.header);
+                  return (
+                    <th
+                      key={h.id}
+                      data-slot="headCell"
+                      className={cls("headCell")}
+                      aria-sort={
+                        dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"
+                      }
+                    >
+                      <button
+                        type="button"
+                        aria-label={"Sort by " + label}
+                        onClick={h.column.getToggleSortingHandler()}
+                      >
+                        {label}
+                        {dir === "asc" ? " ▲" : dir === "desc" ? " ▼" : ""}
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {visible.map((r) => (
+                <tr
+                  key={r.id}
+                  data-slot="row"
+                  className={cls("row")}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={onRowClick ? () => onRowClick(r.original) : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          if (e.key === "Enter") onRowClick(r.original);
+                        }
+                      : undefined
+                  }
+                >
+                  {selectable ? (
+                    <td
+                      data-slot="cell"
+                      className={cls("cell")}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={"Select " + r.id}
+                        checked={r.getIsSelected()}
+                        onChange={r.getToggleSelectedHandler()}
+                      />
+                    </td>
+                  ) : null}
+                  {r.getVisibleCells().map((c) => (
+                    <td key={c.id} data-slot="cell" className={cls("cell")}>
+                      {text(c.getValue())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <nav data-slot="pagination" aria-label="Pages" className={cls("pagination")}>
           <span>
             Page {table.getState().pagination.pageIndex + 1} of {pages}

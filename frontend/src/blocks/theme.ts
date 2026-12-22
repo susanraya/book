@@ -7,9 +7,9 @@ const DEFAULTS: SlotTheme = {
     root: "w-full space-y-3",
     toolbar: "flex flex-wrap items-center gap-2",
     search:
-      "w-64 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
+      "w-full sm:w-64 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
     filter:
-      "w-40 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
+      "w-full sm:w-40 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
     table: "w-full text-left text-sm",
     head: "border-b border-[var(--brand-border)]",
     headCell: "px-3 py-2 font-medium",
@@ -18,7 +18,7 @@ const DEFAULTS: SlotTheme = {
     empty: "p-6 text-center text-sm",
     skeleton: "h-10 animate-pulse rounded-[var(--brand-radius)] bg-[var(--brand-border)]",
     error: "flex items-center gap-2 p-5 text-sm",
-    pagination: "flex items-center justify-between text-sm",
+    pagination: "flex flex-wrap items-center justify-between gap-2 text-sm",
     pageButton:
       "rounded-[var(--brand-radius)] border border-[var(--brand-border)] px-3 py-1 text-sm disabled:opacity-50",
   },
@@ -33,7 +33,7 @@ const DEFAULTS: SlotTheme = {
     error: "text-xs text-red-600",
     submit:
       "w-full rounded-[var(--brand-radius)] bg-[var(--brand-primary)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50",
-    sso: "grid grid-cols-2 gap-2",
+    sso: "grid grid-cols-1 gap-2 sm:grid-cols-2",
     ssoButton:
       "rounded-[var(--brand-radius)] border border-[var(--brand-border)] px-3 py-2 text-sm",
     link: "mr-4 text-sm underline",
@@ -59,9 +59,9 @@ const DEFAULTS: SlotTheme = {
   DataList: {
     root: "w-full space-y-3",
     search:
-      "w-64 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
+      "w-full sm:w-64 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-sm",
     list: "grid gap-2 data-[layout=cards]:sm:grid-cols-2 data-[layout=cards]:lg:grid-cols-3",
-    item: "flex items-start gap-3 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 hover:bg-[var(--brand-hover)]",
+    item: "flex flex-wrap items-start gap-3 rounded-[var(--brand-radius)] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 hover:bg-[var(--brand-hover)]",
     image: "h-12 w-12 shrink-0 rounded-[var(--brand-radius)] object-cover",
     itemTitle: "truncate text-sm font-medium",
     itemSubtitle: "truncate text-sm opacity-80",
