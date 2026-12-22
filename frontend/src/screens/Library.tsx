@@ -19,29 +19,39 @@ const ACCOUNT_EMAIL = "susan.raya@quorq.ai";
 const SHADOW =
   "rgba(0,0,0,0.05) 0px 1px 2px 0px, rgba(255,255,255,0.35) 0px 1px 0px 0px inset, rgba(109,108,103,0.15) 0px -18px 28px -16px inset";
 
-const INITIAL_SHELVES = [
-  { id: "s_8821", name: "Read in 2026", books: 23, read: 19, created: "14 Oct 2026" },
-  { id: "s_8814", name: "Translated fiction", books: 31, read: 12, created: "2 Oct 2026" },
-  { id: "s_8902", name: "Night shift paperbacks", books: 7, read: 7, created: "9 Nov 2026" },
-  { id: "s_8915", name: "Borrowed from Mira", books: 4, read: 1, created: "27 Nov 2026" },
-  { id: "s_8930", name: "Kitchen shelf, cooking", books: 12, read: 5, created: "3 Dec 2026" },
-  { id: "s_8944", name: "Unfinished, maybe later", books: 9, read: 0, created: "11 Dec 2026" },
-  { id: "s_8951", name: "Signed copies", books: 5, read: 3, created: "16 Dec 2026" },
-  { id: "s_8958", name: "Dutch grammar, reference", books: 0, read: 0, created: "19 Dec 2026" },
-];
-
 const NAME_FIELD = [
   { key: "name", label: "Shelf name", required: true, placeholder: "Poetry, slim volumes" },
 ];
 
 export default function Screen() {
   const navigate = useNavigate();
-  const [shelves, setShelves] = React.useState(INITIAL_SHELVES);
+  const [shelves, setShelves] = React.useState([]);
+  const [loadState, setLoadState] = React.useState("loading"); // loading | ready | error
   const [panel, setPanel] = React.useState(null); // {mode:'create'} | {mode:'rename', id}
   const [confirmShelf, setConfirmShelf] = React.useState(null);
   const [formError, setFormError] = React.useState(null);
+  const [deleteError, setDeleteError] = React.useState(null);
   const [toast, setToast] = React.useState(null);
   const [conn, setConn] = React.useState("stale"); // stale | loading | ready
+
+  const loadShelves = React.useCallback(async () => {
+    setLoadState("loading");
+    try {
+      const { data, error } = await api.GET("/shelves");
+      if (error || !data) {
+        setLoadState("error");
+        return;
+      }
+      setShelves(data.map((s) => ({ id: s.id, name: s.name, books: 0, read: 0, created: "" })));
+      setLoadState("ready");
+    } catch {
+      setLoadState("error");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadShelves();
+  }, [loadShelves]);
 
   React.useEffect(() => {
     if (!toast) return;
@@ -99,50 +109,68 @@ export default function Screen() {
     return null;
   }
 
-  function handleCreate(values) {
-    const problem = validate(values.name);
-    if (problem) {
-      setFormError(problem);
-      return;
-    }
-    const name = values.name.trim();
-    setShelves([
-      {
-        id: "s_" + Math.floor(Math.random() * 9000 + 1000),
-        name,
-        books: 0,
-        read: 0,
-        created: "21 Dec 2026",
-      },
-      ...shelves,
-    ]);
+  async function handleCreate(values) {
+    const name = values.name;
     setFormError(null);
-    setPanel(null);
-    setToast('Shelf "' + name + '" created.');
+    try {
+      const { response, data, error } = await api.POST("/shelves", { body: { name } });
+      if (response.status === 201 && data) {
+        setShelves((prev) => [
+          { id: data.id, name: data.name, books: 0, read: 0, created: "21 Dec 2026" },
+          ...prev,
+        ]);
+        setFormError(null);
+        setPanel(null);
+        setToast('Shelf "' + data.name + '" created.');
+        return;
+      }
+      setFormError(error?.message || "Something went wrong. Try again.");
+    } catch {
+      setFormError("Something went wrong. Try again.");
+    }
   }
 
-  function handleRename(values) {
-    const problem = validate(values.name, panel.id);
-    if (problem) {
-      setFormError(problem);
-      return;
-    }
-    const name = values.name.trim();
-    setShelves(shelves.map((s) => (s.id === panel.id ? { ...s, name } : s)));
+  async function handleRename(values) {
+    const name = (values.name || "").trim();
     setFormError(null);
-    setPanel(null);
-    setToast("Shelf renamed to " + name + ".");
+    const shelfId = panel.id;
+    try {
+      const { response, data, error } = await api.PATCH("/shelves/{id}", {
+        params: { path: { id: shelfId } },
+        body: { name },
+      });
+      if (response.status === 200 && data) {
+        setShelves((prev) => prev.map((s) => (s.id === shelfId ? { ...s, name: data.name } : s)));
+        setFormError(null);
+        setPanel(null);
+        setToast("Shelf renamed to " + data.name + ".");
+        return;
+      }
+      setFormError(error?.message || "Something went wrong. Try again.");
+    } catch {
+      setFormError("Something went wrong. Try again.");
+    }
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     const s = confirmShelf;
-    setShelves(shelves.filter((x) => x.id !== s.id));
-    setConfirmShelf(null);
-    setToast(
-      s.books === 0
-        ? '"' + s.name + '" deleted.'
-        : '"' + s.name + '" and its ' + s.books + " books were deleted.",
-    );
+    setDeleteError(null);
+    try {
+      const { response } = await api.DELETE("/shelves/{id}", { params: { path: { id: s.id } } });
+      if (response.status === 204) {
+        setShelves((prev) => prev.filter((x) => x.id !== s.id));
+        setConfirmShelf(null);
+        setToast(
+          s.books === 0
+            ? '"' + s.name + '" deleted.'
+            : '"' + s.name + '" and its ' + s.books + " books were deleted.",
+        );
+        return;
+      }
+      setDeleteError("Something went wrong. Try again.");
+    } catch {
+      setDeleteError("Something went wrong. Try again.");
+    }
   }
 
   async function handleSignOut() {
@@ -363,6 +391,7 @@ export default function Screen() {
                 key={panel.mode + (panel.id || "")}
                 fields={NAME_FIELD}
                 submitLabel={panel.mode === "create" ? "Create shelf" : "Save name"}
+                successMessage=""
                 defaultValues={renameTarget ? { name: renameTarget.name } : { name: "" }}
                 onSubmit={panel.mode === "create" ? handleCreate : handleRename}
               />
@@ -407,6 +436,16 @@ export default function Screen() {
                   confirmShelf.books +
                   " books on this shelf are deleted with it. This cannot be undone."}
             </p>
+            {deleteError && (
+              <p
+                role="alert"
+                className="mt-[12px] flex items-start gap-[7px] px-[16px] py-[12px]"
+                style={{ fontSize: 15, borderRadius: 50, border: "1px solid " + fg, color: fg }}
+              >
+                <AlertCircle className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{deleteError}</span>
+              </p>
+            )}
             <div className="mt-[16px] flex flex-wrap gap-[12px]">
               <Button
                 type="button"
@@ -434,29 +473,60 @@ export default function Screen() {
         )}
 
         <div className="mt-[16px]">
-          <DataList
-            items={items}
-            layout="rows"
-            searchable
-            state={conn === "loading" ? "loading" : shelves.length === 0 ? "empty" : "ready"}
-            emptyText="No shelves yet. Create your first one, then start adding books to it."
-            actions={[
-              { key: "rename", label: "Rename" },
-              { key: "delete", label: "Delete" },
-            ]}
-            onAction={(key, item) => {
-              const shelf = shelves.find((s) => s.id === item.id);
-              if (key === "rename") {
-                setConfirmShelf(null);
-                setFormError(null);
-                setPanel({ mode: "rename", id: item.id });
-              } else {
-                setPanel(null);
-                setConfirmShelf(shelf);
-              }
-            }}
-            onItemClick={() => navigate("shelf-detail")}
-          />
+          {loadState === "error" ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-[12px] px-[21px] py-[16px]"
+              style={{ ...glass, borderRadius: 50 }}
+            >
+              <p
+                role="alert"
+                className="flex items-center gap-[7px]"
+                style={{ fontSize: 15, color: muted }}
+              >
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                Your shelves did not load. Try again.
+              </p>
+              <Button
+                type="button"
+                className="bk-focus px-[16px]"
+                style={{
+                  ...pillBtn,
+                  minHeight: 36,
+                  background: "transparent",
+                  color: fg,
+                  border: "1px solid " + hair,
+                }}
+                onClick={loadShelves}
+              >
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <DataList
+              items={items}
+              layout="rows"
+              searchable
+              state={loadState === "loading" ? "loading" : shelves.length === 0 ? "empty" : "ready"}
+              emptyText="No shelves yet. Create your first one, then start adding books to it."
+              actions={[
+                { key: "rename", label: "Rename" },
+                { key: "delete", label: "Delete" },
+              ]}
+              onAction={(key, item) => {
+                const shelf = shelves.find((s) => s.id === item.id);
+                if (key === "rename") {
+                  setConfirmShelf(null);
+                  setFormError(null);
+                  setPanel({ mode: "rename", id: item.id });
+                } else {
+                  setPanel(null);
+                  setDeleteError(null);
+                  setConfirmShelf(shelf);
+                }
+              }}
+              onItemClick={() => navigate("shelf-detail")}
+            />
+          )}
         </div>
 
         <footer className="mt-[36px] pt-[16px]" style={{ borderTop: "1px solid " + hair }}>

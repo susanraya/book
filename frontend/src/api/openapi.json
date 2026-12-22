@@ -138,6 +138,371 @@
           "Auth"
         ]
       }
+    },
+    "/shelves/{id}/books": {
+      "get": {
+        "operationId": "get_shelves_id_books",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List a shelf's books newest-first with title, author and read status; empty list when none.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves_id_books",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a book with required title and author; starts not-read. Blocked when the shelf is full.",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/books/{id}": {
+      "patch": {
+        "operationId": "patch_books_id",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Toggle a book the user owns between read and not-read.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "delete": {
+        "operationId": "delete_books_id",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a book the user owns from its shelf.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves": {
+      "get": {
+        "operationId": "get_shelves",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShelfDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed-in user's own shelves for the personal library view.",
+        "tags": [
+          "Shelves"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShelfDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a shelf with a name of 1-100 characters, unique for this user.",
+        "tags": [
+          "Shelves"
+        ]
+      }
+    },
+    "/shelves/{id}": {
+      "patch": {
+        "operationId": "patch_shelves_id",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShelfDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a shelf the user owns under the same length and uniqueness rules.",
+        "tags": [
+          "Shelves"
+        ]
+      },
+      "delete": {
+        "operationId": "delete_shelves_id",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a shelf the user owns and all books on it.",
+        "tags": [
+          "Shelves"
+        ]
+      }
     }
   },
   "info": {
@@ -233,6 +598,82 @@
         },
         "required": [
           "sessionToken"
+        ]
+      },
+      "ShelfDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the shelf."
+          },
+          "name": {
+            "type": "string",
+            "description": "The shelf's name."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CreateShelfDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The shelf's name, 1 to 100 characters, unique among this user's shelves.",
+            "example": "Mystery"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "AddBookDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The book's title, required.",
+            "example": "Dune"
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author, required.",
+            "example": "Frank Herbert"
+          }
+        },
+        "required": [
+          "title",
+          "author"
+        ]
+      },
+      "BookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the book."
+          },
+          "title": {
+            "type": "string",
+            "description": "The book's title."
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author."
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the book has been marked read. Starts false."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "read"
         ]
       }
     }

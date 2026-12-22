@@ -10,10 +10,12 @@ import { Module } from "@nestjs/common";
 
 import { ApiModule } from "./api/api.module";
 import { AuthModule } from "./auth/auth.module";
+import { BooksModule } from "./books/books.module";
 import { HealthController } from "./health.controller";
+import { ShelvesModule } from "./shelves/shelves.module";
 
 @Module({
-  imports: [AuthModule, ApiModule],
+  imports: [AuthModule, ApiModule, ShelvesModule, BooksModule],
   controllers: [HealthController],
 })
 export class AppModule {}
