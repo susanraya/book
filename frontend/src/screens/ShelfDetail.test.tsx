@@ -9,12 +9,14 @@ import Screen from "./ShelfDetail";
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const patchMock = vi.fn();
 const navigateMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
     POST: (...args: unknown[]) => postMock(...args),
     GET: (...args: unknown[]) => getMock(...args),
+    PATCH: (...args: unknown[]) => patchMock(...args),
   },
 }));
 
@@ -157,5 +159,84 @@ describe("ShelfDetail screen - view the shelf's books", () => {
         "No books on this shelf yet. Add the first one with the form above.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ShelfDetail screen - toggle read status", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    navigateMock.mockReset();
+    getMock.mockReset();
+    patchMock.mockReset();
+  });
+
+  it("[AC-027] marks a not-read book as read and shows the change in the book list", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }]),
+    );
+    patchMock.mockResolvedValueOnce(
+      apiOk({ id: "bk_1", title: "Dune", author: "Frank Herbert", read: true }),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Not read")).toBeInTheDocument();
+
+    await user.click(rtlScreen.getByRole("button", { name: "Toggle read Dune" }));
+
+    await waitFor(() => {
+      expect(patchMock).toHaveBeenCalledWith("/books/{id}", {
+        params: { path: { id: "bk_1" } },
+        body: { isRead: true },
+      });
+    });
+
+    expect(await rtlScreen.findByText("Read")).toBeInTheDocument();
+    expect(rtlScreen.queryByText("Not read")).not.toBeInTheDocument();
+    expect(await rtlScreen.findByText("“Dune” marked read.")).toBeInTheDocument();
+  });
+
+  it("[AC-028] marks a read book as not-read and shows the change in the book list", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: true }]),
+    );
+    patchMock.mockResolvedValueOnce(
+      apiOk({ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Read")).toBeInTheDocument();
+
+    await user.click(rtlScreen.getByRole("button", { name: "Toggle read Dune" }));
+
+    await waitFor(() => {
+      expect(patchMock).toHaveBeenCalledWith("/books/{id}", {
+        params: { path: { id: "bk_1" } },
+        body: { isRead: false },
+      });
+    });
+
+    expect(await rtlScreen.findByText("Not read")).toBeInTheDocument();
+    expect(rtlScreen.queryByText("Read")).not.toBeInTheDocument();
+    expect(await rtlScreen.findByText("“Dune” marked not read.")).toBeInTheDocument();
+  });
+
+  it("[AC-027] keeps the book not-read and shows an error when the toggle fails", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }]),
+    );
+    patchMock.mockResolvedValueOnce(
+      apiError({ code: "BOOK_NOT_FOUND", message: "This book does not exist." }, 404),
+    );
+    const user = userEvent.setup();
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Not read")).toBeInTheDocument();
+
+    await user.click(rtlScreen.getByRole("button", { name: "Toggle read Dune" }));
+
+    expect(await rtlScreen.findByText("This book does not exist.")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Not read")).toBeInTheDocument();
   });
 });

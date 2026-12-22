@@ -1,7 +1,7 @@
 /**
  * Handlers for Books.
  */
-import { Body, Controller, Get, HttpCode, Param, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Req } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -17,6 +17,7 @@ import { ErrorDto } from "../errors";
 import type { AuthenticatedRequest } from "../auth/session.guard";
 
 import { AddBookDto, BookDto } from "./dto/add-book.dto";
+import { ToggleBookDto } from "./dto/toggle-book.dto";
 import { BooksService } from "./books.service";
 
 @Controller()
@@ -61,5 +62,23 @@ export class BooksController {
     @Req() request: AuthenticatedRequest,
   ): Promise<BookDto[]> {
     return this.booksService.list(request.session!.userId, id);
+  }
+
+  /** Toggle a book the user owns between read and not-read. */
+  @ApiOperation({
+    operationId: "patch_books_id",
+    summary: "Toggle a book the user owns between read and not-read.",
+  })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: BookDto })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiNotFoundResponse({ type: ErrorDto })
+  @Patch("/books/:id")
+  patchBooksId(
+    @Param("id") id: string,
+    @Body() body: ToggleBookDto,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<BookDto> {
+    return this.booksService.toggle(request.session!.userId, id, body);
   }
 }

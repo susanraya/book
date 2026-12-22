@@ -12,10 +12,11 @@ import {
 import { desc, eq } from "drizzle-orm";
 
 import { db } from "../db";
-import { BOOK_FIELDS_REQUIRED, SHELF_FULL, SHELF_NOT_FOUND } from "../errors";
+import { BOOK_FIELDS_REQUIRED, BOOK_NOT_FOUND, SHELF_FULL, SHELF_NOT_FOUND } from "../errors";
 import { books, shelves } from "../schema";
 
 import { AddBookDto, BookDto } from "./dto/add-book.dto";
+import { ToggleBookDto } from "./dto/toggle-book.dto";
 import { maxBooksPerShelf } from "./shelf-capacity-config";
 
 /** The default shelf capacity, used when `MAX_BOOKS_PER_SHELF` is not set. */
@@ -92,5 +93,41 @@ export class BooksService {
       });
 
     return { id: created.id, title: created.title, author: created.author, read: created.read };
+  }
+
+  async toggle(userId: string, bookId: string, body: ToggleBookDto): Promise<BookDto> {
+    const database = await db();
+
+    const [row] = await database
+      .select({
+        id: books.id,
+        title: books.title,
+        author: books.author,
+        read: books.read,
+        shelfUserId: shelves.userId,
+      })
+      .from(books)
+      .innerJoin(shelves, eq(books.shelfId, shelves.id))
+      .where(eq(books.id, bookId));
+
+    if (!row || row.shelfUserId !== userId) {
+      throw new NotFoundException({
+        code: BOOK_NOT_FOUND.code,
+        message: BOOK_NOT_FOUND.message,
+      });
+    }
+
+    const [updated] = await database
+      .update(books)
+      .set({ read: body.isRead })
+      .where(eq(books.id, bookId))
+      .returning({
+        id: books.id,
+        title: books.title,
+        author: books.author,
+        read: books.read,
+      });
+
+    return { id: updated.id, title: updated.title, author: updated.author, read: updated.read };
   }
 }

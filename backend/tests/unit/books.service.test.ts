@@ -151,3 +151,65 @@ describe("BooksService.add", () => {
     );
   });
 });
+
+describe("BooksService.toggle", () => {
+  let service: BooksService;
+
+  beforeEach(() => {
+    service = new BooksService();
+  });
+
+  it("ac027 marks a not-read book as read", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Wild", author: "Cheryl Strayed" });
+    expect(book.read).toBe(false);
+
+    const result = await service.toggle(userId, book.id, { isRead: true });
+
+    expect(result.read).toBe(true);
+    expect(result.id).toBe(book.id);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed[0].read).toBe(true);
+  });
+
+  it("ac028 marks a read book as not-read", async () => {
+    const userId = await createUser();
+    const shelfId = await createShelf(userId);
+    const book = await service.add(userId, shelfId, { title: "Educated", author: "Tara Westover" });
+    await service.toggle(userId, book.id, { isRead: true });
+
+    const result = await service.toggle(userId, book.id, { isRead: false });
+
+    expect(result.read).toBe(false);
+
+    const listed = await service.list(userId, shelfId);
+    expect(listed[0].read).toBe(false);
+  });
+
+  it("ac027 rejects toggling a book that does not exist", async () => {
+    const userId = await createUser();
+
+    await expect(service.toggle(userId, randomUUID(), { isRead: true })).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+
+  it("ac028 rejects toggling a book owned by another user", async () => {
+    const ownerId = await createUser();
+    const otherUserId = await createUser();
+    const shelfId = await createShelf(ownerId, "Memoirs");
+    const book = await service.add(ownerId, shelfId, {
+      title: "Educated",
+      author: "Tara Westover",
+    });
+
+    await expect(service.toggle(otherUserId, book.id, { isRead: false })).rejects.toThrow(
+      NotFoundException,
+    );
+
+    const listed = await service.list(ownerId, shelfId);
+    expect(listed[0].read).toBe(false);
+  });
+});

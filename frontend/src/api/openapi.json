@@ -140,19 +140,6 @@
       }
     },
     "/books/{id}": {
-      "patch": {
-        "operationId": "patch_books_id",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Toggle a book the user owns between read and not-read.",
-        "tags": [
-          "Api"
-        ]
-      },
       "delete": {
         "operationId": "delete_books_id",
         "parameters": [],
@@ -164,6 +151,70 @@
         "summary": "Delete a book the user owns from its shelf.",
         "tags": [
           "Api"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_books_id",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toggle a book the user owns between read and not-read.",
+        "tags": [
+          "Books"
         ]
       }
     },
@@ -718,6 +769,18 @@
           "title",
           "author",
           "read"
+        ]
+      },
+      "ToggleBookDto": {
+        "type": "object",
+        "properties": {
+          "isRead": {
+            "type": "boolean",
+            "description": "The new read status for the book."
+          }
+        },
+        "required": [
+          "isRead"
         ]
       }
     }

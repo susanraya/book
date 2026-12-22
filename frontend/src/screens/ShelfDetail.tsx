@@ -160,17 +160,29 @@ export default function Screen() {
     setFormError(error?.message || "Something went wrong. Try again.");
   };
 
+  const toggleRead = async (book) => {
+    const { data, error } = await api.PATCH("/books/{id}", {
+      params: { path: { id: book.id } },
+      body: { isRead: !book.is_read },
+    });
+    if (error || !data) {
+      setNotice({ text: error?.message || "Something went wrong. Try again." });
+      return;
+    }
+    patchShelf((s) => ({
+      ...s,
+      books: s.books.map((b) => (b.id === book.id ? { ...b, is_read: data.read } : b)),
+    }));
+    setNotice({
+      text: "“" + data.title + "” marked " + (data.read ? "read" : "not read") + ".",
+    });
+  };
+
   const onAction = (key, item) => {
     const book = shelf.books.find((b) => b.id === item.id);
     if (!book) return;
     if (key === "toggle") {
-      patchShelf((s) => ({
-        ...s,
-        books: s.books.map((b) => (b.id === book.id ? { ...b, is_read: !b.is_read } : b)),
-      }));
-      setNotice({
-        text: "“" + book.title + "” marked " + (book.is_read ? "not read" : "read") + ".",
-      });
+      void toggleRead(book);
     }
     if (key === "delete") setPending(book);
   };
