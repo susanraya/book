@@ -8,11 +8,13 @@ import { apiError, apiOk } from "@/api/test-responses";
 import Screen from "./ShelfDetail";
 
 const postMock = vi.fn();
+const getMock = vi.fn();
 const navigateMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
     POST: (...args: unknown[]) => postMock(...args),
+    GET: (...args: unknown[]) => getMock(...args),
   },
 }));
 
@@ -32,6 +34,8 @@ describe("ShelfDetail screen - add book", () => {
   beforeEach(() => {
     postMock.mockReset();
     navigateMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([]));
   });
 
   it("[AC-023] adds the book to the shelf as not-read when title and author are both given", async () => {
@@ -110,5 +114,48 @@ describe("ShelfDetail screen - add book", () => {
 
     expect(await rtlScreen.findByText("This shelf is full.")).toBeInTheDocument();
     expect(rtlScreen.queryByText("Dune")).not.toBeInTheDocument();
+  });
+});
+
+describe("ShelfDetail screen - view the shelf's books", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    navigateMock.mockReset();
+    getMock.mockReset();
+  });
+
+  it("[AC-025] lists the shelf's books newest-first with title, author and read status", async () => {
+    getMock.mockResolvedValueOnce(
+      apiOk([
+        { id: "bk_2", title: "Recent Book", author: "Author Two", read: true },
+        { id: "bk_1", title: "Older Book", author: "Author One", read: false },
+      ]),
+    );
+    renderScreen();
+
+    await waitFor(() => {
+      expect(getMock).toHaveBeenCalledWith("/shelves/{id}/books", {
+        params: { path: { id: "shl_winter" } },
+      });
+    });
+
+    const titles = await rtlScreen.findAllByText(/Recent Book|Older Book/);
+    expect(titles[0]).toHaveTextContent("Recent Book");
+    expect(titles[1]).toHaveTextContent("Older Book");
+    expect(rtlScreen.getByText("Author Two")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Author One")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Read")).toBeInTheDocument();
+    expect(rtlScreen.getByText("Not read")).toBeInTheDocument();
+  });
+
+  it("[AC-026] shows an empty state when the shelf has no books", async () => {
+    getMock.mockResolvedValueOnce(apiOk([]));
+    renderScreen();
+
+    expect(
+      await rtlScreen.findByText(
+        "No books on this shelf yet. Add the first one with the form above.",
+      ),
+    ).toBeInTheDocument();
   });
 });

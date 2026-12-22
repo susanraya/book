@@ -16,136 +16,10 @@ const { X, Clock, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 const MAX_BOOKS_PER_SHELF = 50;
 
 const SHELVES = [
-  {
-    id: "shl_winter",
-    name: "Winter nonfiction",
-    hidden: 0,
-    books: [
-      {
-        id: "bk_91",
-        title: "The Wager",
-        author: "David Grann",
-        is_read: false,
-        created_at: "2026-12-19T20:14:00Z",
-      },
-      {
-        id: "bk_88",
-        title: "Empire of Pain",
-        author: "Patrick Radden Keefe",
-        is_read: false,
-        created_at: "2026-12-17T08:02:00Z",
-      },
-      {
-        id: "bk_84",
-        title: "Vermeer's Hat",
-        author: "Timothy Brook",
-        is_read: true,
-        created_at: "2026-12-15T19:40:00Z",
-      },
-      {
-        id: "bk_80",
-        title: "Entangled Life",
-        author: "Merlin Sheldrake",
-        is_read: true,
-        created_at: "2026-12-12T07:25:00Z",
-      },
-      {
-        id: "bk_76",
-        title: "A Paradise Built in Hell",
-        author: "Rebecca Solnit",
-        is_read: false,
-        created_at: "2026-12-09T21:11:00Z",
-      },
-      {
-        id: "bk_71",
-        title: "The Sixth Extinction",
-        author: "Elizabeth Kolbert",
-        is_read: true,
-        created_at: "2026-12-06T16:55:00Z",
-      },
-      {
-        id: "bk_67",
-        title: "Say Nothing",
-        author: "Patrick Radden Keefe",
-        is_read: true,
-        created_at: "2026-12-02T09:30:00Z",
-      },
-      {
-        id: "bk_60",
-        title: "Index, A History of the",
-        author: "Dennis Duncan",
-        is_read: false,
-        created_at: "2026-11-28T18:05:00Z",
-      },
-    ],
-  },
-  {
-    id: "shl_reread",
-    name: "Reread someday",
-    hidden: 42,
-    books: [
-      {
-        id: "bk_52",
-        title: "Piranesi",
-        author: "Susanna Clarke",
-        is_read: true,
-        created_at: "2026-11-21T10:12:00Z",
-      },
-      {
-        id: "bk_49",
-        title: "Gilead",
-        author: "Marilynne Robinson",
-        is_read: true,
-        created_at: "2026-11-14T17:48:00Z",
-      },
-      {
-        id: "bk_45",
-        title: "Train Dreams",
-        author: "Denis Johnson",
-        is_read: false,
-        created_at: "2026-11-08T20:33:00Z",
-      },
-      {
-        id: "bk_41",
-        title: "The Remains of the Day",
-        author: "Kazuo Ishiguro",
-        is_read: true,
-        created_at: "2026-10-30T12:19:00Z",
-      },
-      {
-        id: "bk_38",
-        title: "Stoner",
-        author: "John Williams",
-        is_read: true,
-        created_at: "2026-10-22T08:44:00Z",
-      },
-      {
-        id: "bk_33",
-        title: "The Left Hand of Darkness",
-        author: "Ursula K. Le Guin",
-        is_read: false,
-        created_at: "2026-10-11T15:27:00Z",
-      },
-      {
-        id: "bk_28",
-        title: "Wolf Hall",
-        author: "Hilary Mantel",
-        is_read: true,
-        created_at: "2026-09-29T19:02:00Z",
-      },
-      {
-        id: "bk_21",
-        title: "Lincoln in the Bardo",
-        author: "George Saunders",
-        is_read: false,
-        created_at: "2026-09-18T07:51:00Z",
-      },
-    ],
-  },
+  { id: "shl_winter", name: "Winter nonfiction", hidden: 0, books: [] },
+  { id: "shl_reread", name: "Reread someday", hidden: 0, books: [] },
   { id: "shl_shorts", name: "Short stories", hidden: 0, books: [] },
 ];
-
-const DAY = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 const HAIR = "1px solid rgba(23, 23, 23, 0.10)";
 const GLASS = {
@@ -160,7 +34,7 @@ export default function Screen() {
   const [shelves, setShelves] = React.useState(SHELVES);
   const [shelfId, setShelfId] = React.useState("shl_winter");
   const [tab, setTab] = React.useState("all");
-  const [listState, setListState] = React.useState("ready");
+  const [listState, setListState] = React.useState("loading");
   const [synced, setSynced] = React.useState("09:12");
   const [formOpen, setFormOpen] = React.useState(true);
   const [notice, setNotice] = React.useState(null);
@@ -170,14 +44,41 @@ export default function Screen() {
 
   const shelf = shelves.find((s) => s.id === shelfId);
 
-  React.useEffect(() => {
-    if (listState !== "loading") return;
-    const t = setTimeout(() => {
+  const loadBooks = React.useCallback(async (id) => {
+    setListState("loading");
+    try {
+      const { data, error } = await api.GET("/shelves/{id}/books", {
+        params: { path: { id } },
+      });
+      if (error || !data) {
+        setListState("error");
+        return;
+      }
+      setShelves((list) =>
+        list.map((s) =>
+          s.id === id
+            ? {
+                ...s,
+                books: data.map((b) => ({
+                  id: b.id,
+                  title: b.title,
+                  author: b.author,
+                  is_read: b.read,
+                })),
+              }
+            : s,
+        ),
+      );
       setListState("ready");
       setSynced("just now");
-    }, 650);
-    return () => clearTimeout(t);
-  }, [listState]);
+    } catch {
+      setListState("error");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadBooks(shelfId);
+  }, [shelfId, loadBooks]);
 
   React.useEffect(() => {
     if (!pending) return;
@@ -225,7 +126,6 @@ export default function Screen() {
     id: b.id,
     title: b.title,
     subtitle: b.author,
-    meta: "Added " + DAY(b.created_at),
     badge: b.is_read ? "Read" : "Not read",
   }));
 
@@ -251,7 +151,6 @@ export default function Screen() {
         title: data.title,
         author: data.author,
         is_read: data.read,
-        created_at: new Date().toISOString(),
       };
       patchShelf((s) => ({ ...s, books: [book, ...s.books] }));
       setTab("all");
@@ -355,7 +254,7 @@ export default function Screen() {
             variant="secondary"
             className="bk-focus min-h-[44px] rounded-[99px]"
             disabled={listState === "loading"}
-            onClick={() => setListState("loading")}
+            onClick={() => loadBooks(shelfId)}
           >
             Refresh
           </Button>
@@ -544,7 +443,7 @@ export default function Screen() {
               <AlertCircle size={16} aria-hidden="true" />
               The connection dropped before this shelf finished loading. Nothing you added was lost.
             </span>
-            <Button className="rounded-[99px]" onClick={() => setListState("loading")}>
+            <Button className="rounded-[99px]" onClick={() => loadBooks(shelfId)}>
               Try again
             </Button>
           </div>

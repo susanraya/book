@@ -1,13 +1,14 @@
 /**
  * Handlers for Books.
  */
-import { Body, Controller, HttpCode, Param, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
@@ -42,5 +43,23 @@ export class BooksController {
     @Req() request: AuthenticatedRequest,
   ): Promise<BookDto> {
     return this.booksService.add(request.session!.userId, id, body);
+  }
+
+  /** List a shelf's books newest-first with title, author and read status; empty list when none. */
+  @ApiOperation({
+    operationId: "get_shelves_id_books",
+    summary:
+      "List a shelf's books newest-first with title, author and read status; empty list when none.",
+  })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: BookDto, isArray: true })
+  @ApiUnauthorizedResponse({ type: ErrorDto })
+  @ApiNotFoundResponse({ type: ErrorDto })
+  @Get("/shelves/:id/books")
+  getShelvesIdBooks(
+    @Param("id") id: string,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<BookDto[]> {
+    return this.booksService.list(request.session!.userId, id);
   }
 }
