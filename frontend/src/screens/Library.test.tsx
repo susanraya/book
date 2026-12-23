@@ -390,6 +390,33 @@ describe("Library screen - delete shelf", () => {
   });
 });
 
+describe("Library screen - no sharing, admin, or account deletion", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  it("[AC-032] renders no shelf-sharing, admin/role management, or account-deletion controls", async () => {
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+
+    const forbiddenNames =
+      /share|sharing|invite|collaborat|admin|role|permission|delete account|delete my account|close account|deactivate account/i;
+
+    rtlScreen.getAllByRole("button").forEach((button) => {
+      expect(button.textContent ?? "").not.toMatch(forbiddenNames);
+    });
+    rtlScreen.queryAllByRole("link").forEach((link) => {
+      expect(link.textContent ?? "").not.toMatch(forbiddenNames);
+    });
+    expect(rtlScreen.queryByText(forbiddenNames)).not.toBeInTheDocument();
+  });
+});
+
 describe("Library screen - responsive layout", () => {
   beforeEach(() => {
     getMock.mockReset();
