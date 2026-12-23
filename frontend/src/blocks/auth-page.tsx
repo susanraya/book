@@ -34,7 +34,7 @@ export function AuthPage({
   navigate,
 }: AuthPageProps) {
   return (
-    <BlockFrame skin={skin} className="flex min-h-[640px] items-center justify-center p-6">
+    <BlockFrame skin={skin} className="flex min-h-[640px] items-center justify-center p-4 sm:p-6">
       <div data-slot="auth-card" className="w-full max-w-md space-y-4">
         <header>
           <p className="text-sm font-semibold" style={{ color: "var(--brand-primary)" }}>

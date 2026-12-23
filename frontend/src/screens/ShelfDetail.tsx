@@ -247,7 +247,7 @@ export default function Screen() {
           </p>
         </div>
 
-        <div className="flex items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label
               htmlFor="shelf-picker"
@@ -258,7 +258,7 @@ export default function Screen() {
             </Label>
             <Select
               id="shelf-picker"
-              className="mt-1 w-[13rem] rounded-[99px]"
+              className="mt-1 w-full rounded-[99px] sm:w-[13rem]"
               value={shelfId}
               onChange={(e) => {
                 setShelfId(e.target.value);

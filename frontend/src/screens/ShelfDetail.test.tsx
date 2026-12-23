@@ -1,7 +1,7 @@
 import { render, screen as rtlScreen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
 import { apiError, apiOk } from "@/api/test-responses";
 
@@ -32,6 +32,15 @@ function renderScreen() {
       <Screen />
     </MemoryRouter>,
   );
+}
+
+function setViewportWidth(width: number) {
+  Object.defineProperty(window, "innerWidth", {
+    writable: true,
+    configurable: true,
+    value: width,
+  });
+  window.dispatchEvent(new Event("resize"));
 }
 
 describe("ShelfDetail screen - add book", () => {
@@ -294,5 +303,42 @@ describe("ShelfDetail screen - delete a book", () => {
 
     expect(await rtlScreen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
     expect(rtlScreen.getByText("Dune")).toBeInTheDocument();
+  });
+});
+
+describe("ShelfDetail screen - responsive layout", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+    getMock.mockResolvedValue(
+      apiOk([{ id: "bk_1", title: "Dune", author: "Frank Herbert", read: false }]),
+    );
+  });
+
+  afterEach(() => {
+    setViewportWidth(1024);
+  });
+
+  it("[AC-033] keeps adding, toggling and deleting books usable at a mobile-sized viewport", async () => {
+    setViewportWidth(375);
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Dune")).toBeInTheDocument();
+    expect(rtlScreen.getByLabelText(/title/i)).toBeVisible();
+    expect(rtlScreen.getByLabelText(/author/i)).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Add to shelf" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Toggle read Dune" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Delete Dune" })).toBeVisible();
+  });
+
+  it("[AC-034] keeps adding, toggling and deleting books usable at a desktop-sized viewport", async () => {
+    setViewportWidth(1440);
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Dune")).toBeInTheDocument();
+    expect(rtlScreen.getByLabelText(/title/i)).toBeVisible();
+    expect(rtlScreen.getByLabelText(/author/i)).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Add to shelf" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Toggle read Dune" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Delete Dune" })).toBeVisible();
   });
 });

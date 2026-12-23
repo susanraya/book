@@ -1,7 +1,7 @@
 import { render, screen as rtlScreen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
 import { apiError, apiOk } from "@/api/test-responses";
 
@@ -37,6 +37,15 @@ function renderScreen() {
       <Screen />
     </MemoryRouter>,
   );
+}
+
+function setViewportWidth(width: number) {
+  Object.defineProperty(window, "innerWidth", {
+    writable: true,
+    configurable: true,
+    value: width,
+  });
+  window.dispatchEvent(new Event("resize"));
 }
 
 describe("Library screen - sign out", () => {
@@ -378,5 +387,63 @@ describe("Library screen - delete shelf", () => {
 
     expect(await rtlScreen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
     expect(rtlScreen.getByText("Poetry")).toBeInTheDocument();
+  });
+});
+
+describe("Library screen - no sharing, admin, or account deletion", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([{ id: "shl_1", name: "Poetry" }]));
+    clearSessionTokenMock.mockReset();
+    navigateMock.mockReset();
+  });
+
+  it("[AC-032] renders no shelf-sharing, admin/role management, or account-deletion controls", async () => {
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+
+    const forbiddenNames =
+      /share|sharing|invite|collaborat|admin|role|permission|delete account|delete my account|close account|deactivate account/i;
+
+    rtlScreen.getAllByRole("button").forEach((button) => {
+      expect(button.textContent ?? "").not.toMatch(forbiddenNames);
+    });
+    rtlScreen.queryAllByRole("link").forEach((link) => {
+      expect(link.textContent ?? "").not.toMatch(forbiddenNames);
+    });
+    expect(rtlScreen.queryByText(forbiddenNames)).not.toBeInTheDocument();
+  });
+});
+
+describe("Library screen - responsive layout", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+    getMock.mockResolvedValue(apiOk([{ id: "shl_1", name: "Poetry" }]));
+  });
+
+  afterEach(() => {
+    setViewportWidth(1024);
+  });
+
+  it("[AC-033] keeps creating, renaming and deleting shelves usable at a mobile-sized viewport", async () => {
+    setViewportWidth(375);
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    expect(rtlScreen.getByRole("button", { name: "New shelf" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Rename Poetry" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Delete Poetry" })).toBeVisible();
+  });
+
+  it("[AC-034] keeps creating, renaming and deleting shelves usable at a desktop-sized viewport", async () => {
+    setViewportWidth(1440);
+    renderScreen();
+
+    expect(await rtlScreen.findByText("Poetry")).toBeInTheDocument();
+    expect(rtlScreen.getByRole("button", { name: "New shelf" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Rename Poetry" })).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Delete Poetry" })).toBeVisible();
   });
 });

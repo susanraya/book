@@ -255,7 +255,7 @@ export default function Screen() {
           </p>
 
           <section
-            className="relative mt-[21px] overflow-hidden rounded-[50px] p-[36px] pl-[36px]"
+            className="relative mt-[21px] overflow-hidden rounded-[32px] p-[21px] pl-[21px] sm:rounded-[50px] sm:p-[36px] sm:pl-[36px]"
             style={{
               backgroundColor: "var(--ep-surface)",
               border: "1px solid var(--ep-line)",

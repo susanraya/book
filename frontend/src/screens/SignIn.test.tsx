@@ -1,7 +1,7 @@
 import { render, screen as rtlScreen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
 import Screen from "./SignIn";
 
@@ -28,6 +28,15 @@ function renderScreen() {
 
 async function openRegisterTab(user: ReturnType<typeof userEvent.setup>) {
   await user.click(rtlScreen.getByRole("button", { name: "Create account" }));
+}
+
+function setViewportWidth(width: number) {
+  Object.defineProperty(window, "innerWidth", {
+    writable: true,
+    configurable: true,
+    value: width,
+  });
+  window.dispatchEvent(new Event("resize"));
 }
 
 describe("SignIn screen - sign in", () => {
@@ -161,5 +170,31 @@ describe("SignIn screen - create account", () => {
     ).toBeInTheDocument();
     expect(rtlScreen.queryByText("Account created. Opening your shelves.")).toBeNull();
     expect(postMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SignIn screen - responsive layout", () => {
+  afterEach(() => {
+    setViewportWidth(1024);
+  });
+
+  it("[AC-033] keeps the email, password and sign-in/create-account actions usable at a mobile-sized viewport", async () => {
+    setViewportWidth(375);
+    renderScreen();
+
+    expect(rtlScreen.getByLabelText("Email address")).toBeVisible();
+    expect(rtlScreen.getByLabelText("Password")).toBeVisible();
+    expect(rtlScreen.getAllByRole("button", { name: "Sign in" }).at(-1)).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Create account" })).toBeVisible();
+  });
+
+  it("[AC-034] keeps the email, password and sign-in/create-account actions usable at a desktop-sized viewport", async () => {
+    setViewportWidth(1440);
+    renderScreen();
+
+    expect(rtlScreen.getByLabelText("Email address")).toBeVisible();
+    expect(rtlScreen.getByLabelText("Password")).toBeVisible();
+    expect(rtlScreen.getAllByRole("button", { name: "Sign in" }).at(-1)).toBeVisible();
+    expect(rtlScreen.getByRole("button", { name: "Create account" })).toBeVisible();
   });
 });

@@ -23,4 +23,9 @@ export class SignInResponseDto {
       "An opaque session token to use as the authentication credential for subsequent requests.",
   })
   sessionToken!: string;
+
+  @ApiProperty({
+    description: "The ISO-8601 timestamp at which the session will expire if left idle.",
+  })
+  expiresAt!: string;
 }
