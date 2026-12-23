@@ -18,6 +18,7 @@ import { users } from "../schema";
 
 import { RegisterDto, RegisterResponseDto } from "./dto/register.dto";
 import { SignInDto, SignInResponseDto } from "./dto/sign-in.dto";
+import { sessionInactivityTimeoutMs } from "./session-config";
 import { SessionsRepository } from "./sessions.repository";
 
 const SALT_ROUNDS = 10;
@@ -81,7 +82,8 @@ export class AuthService {
     }
 
     const sessionToken = await this.sessionsRepository.create(account.id);
-    return { sessionToken };
+    const expiresAt = new Date(Date.now() + sessionInactivityTimeoutMs()).toISOString();
+    return { sessionToken, expiresAt };
   }
 
   /** Revokes the current session's token so it can no longer be used. */

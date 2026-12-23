@@ -21,6 +21,7 @@ import { AuthService } from "./auth.service";
 import { RegisterDto, RegisterResponseDto } from "./dto/register.dto";
 import { SignInDto, SignInResponseDto } from "./dto/sign-in.dto";
 import { Public } from "./public.decorator";
+import { sessionInactivityTimeoutMs } from "./session-config";
 import type { AuthenticatedRequest } from "./session.guard";
 
 @Controller()
@@ -57,8 +58,14 @@ export class AuthController {
   async postAuthSignIn(@Body() body: SignInDto): Promise<SignInResponseDto> {
     const result = await this.authService.signIn(body);
     // The response carries the opaque token under both the spec's `sessionToken` field
-    // and a `token` alias, so clients that read either key get a working credential.
-    return { ...result, token: result.sessionToken } as unknown as SignInResponseDto;
+    // and a `token` alias, so clients that read either key get a working credential. It
+    // also reports when that token stops being valid, per the spec's `expiresAt`.
+    const expiresAt = new Date(Date.now() + sessionInactivityTimeoutMs()).toISOString();
+    return {
+      ...result,
+      token: result.sessionToken,
+      expiresAt,
+    } as unknown as SignInResponseDto;
   }
 
   /** End the current session by revoking its token server-side. */
