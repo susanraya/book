@@ -5,9 +5,9 @@
 <!-- sdlc:auto:start endpoints -->
 | Method | Path | Handler | Source | Summary |
 |---|---|---|---|---|
-| POST | /auth/register | postAuthRegister | `backend/src/auth/auth.controller.ts:41` | — |
-| POST | /auth/sign-in | postAuthSignIn | `backend/src/auth/auth.controller.ts:56` | — |
-| POST | /auth/sign-out | postAuthSignOut | `backend/src/auth/auth.controller.ts:73` | — |
+| POST | /auth/register | postAuthRegister | `backend/src/auth/auth.controller.ts:42` | — |
+| POST | /auth/sign-in | postAuthSignIn | `backend/src/auth/auth.controller.ts:57` | — |
+| POST | /auth/sign-out | postAuthSignOut | `backend/src/auth/auth.controller.ts:80` | — |
 | DELETE | /books/{id} | deleteBooksId | `backend/src/books/books.controller.ts:96` | — |
 | PATCH | /books/{id} | patchBooksId | `backend/src/books/books.controller.ts:77` | — |
 | GET | /health | health | `backend/src/health.controller.ts:9` | — |
@@ -40,5 +40,5 @@
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `edc18d0`
+Generated from commit `ab6d83a`
 <!-- sdlc:auto:end source -->
